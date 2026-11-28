@@ -1,0 +1,7 @@
+{
+  // Activate pytest as preferred system for tests
+  "python.testing.pytestEnabled": true,
+
+  // Establish where to look for test codes
+  "python.testing.pytestArgs": ["tests"]
+}

@@ -1,11 +1,16 @@
+# name of the work environment
 name: SC-finance-risk
+
+# where the dependencies are downloaded from
 channels:
   - conda-forge
+
+# dependencies and their versions
 dependencies:
   - python=3.12
   - pip
   - pandas
   - numpy
   - matplotlib
-  - jupyterlab
+  - ipykernel
   - pytest

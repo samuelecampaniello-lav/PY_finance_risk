@@ -1,11 +1,16 @@
+# INFO FOR PIP
+
+# name and python version
 [project]
 name = "mylib"
 version = "0.1.0"
 requires-python = ">=3.10"
 
+# set up tool for the package
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
+# where to look for the project ("mylib")
 [tool.setuptools.packages.find]
 where = ["src"]
