@@ -1,38 +1,50 @@
 """
 RANDOM NUMBERS GENERATION
 
-There's already a random.py in the standard library, and this file is reliant on it.
-Remember to choose a seed accordingly, to allow reproducibility of results.
+There's plenty of random generators in other libraries, and this one is reliant on them.
+Remember to choose the seeds accordingly, to allow reproducibility of results.
 """
 
-import random
+import numpy as np
+
+# simulates M sets of N normally distributed steps
+def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
+
+    # Initialize random number generator
+    generator = np.random.default_rng(seed)
+
+    # Generate MxN matrix (each sequence is a line)
+    steps = generator.normal(mu, sigma, (M,N) )
+    
+    # Return the matrix
+    return steps
 
 
-def numero_casuale(
-    minimo: float = 0.0, massimo: float = 1.0, seme: int | None = None
-) -> float:
-    """Un numero casuale uniforme tra minimo e massimo."""
-    generatore = random.Random(seme)
-    return generatore.uniform(minimo, massimo)
+# simulates M arithmetic brownian motions, with N points (N-1 steps) of length dt
+def abm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
+    
+    # Generate M sets of N normally distributed steps
+    steps = gauss_steps(mu*dt, sigma* np.sqrt(dt), N-1, M, seed)
+    
+    # Create M starting points at S_0
+    start = np.full((M,1), S_0)
+
+    # Calculate cumulative motions (1=sum over lines)
+    motion = S_0 + np.cumsum(steps, 1)
+
+    # Return overall motions
+    return np.hstack((start, motion))
 
 
-def lista_casuale(
-    n: int, minimo: float = 0.0, massimo: float = 1.0, seme: int | None = None
-) -> list[float]:
-    """Lista di n numeri casuali uniformi tra minimo e massimo."""
-    generatore = random.Random(seme)
-    return [generatore.uniform(minimo, massimo) for _ in range(n)]
+# simulates M geometric brownian motions, with N points (N-1 steps) of length dt
+def gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
+    
+    # Generate M arithmetic brownian motions of length N
+    log_path = abm(0 ,mu*dt - (sigma**2)/2, sigma, dt, N, M, seed)
+    
+    # Derive geometric motion by exponentiating
+    actual_path = S_0 * np.exp(log_path)
 
+    # Return the path
+    return actual_path
 
-def passeggiata_casuale(n_passi: int, seme: int | None = None) -> list[float]:
-    """Passeggiata casuale: parte da 0 e a ogni passo fa +1 o -1.
-
-    Restituisce la lista delle posizioni, lunga n_passi + 1.
-    """
-    generatore = random.Random(seme)
-    posizione = 0.0
-    percorso = [posizione]
-    for _ in range(n_passi):
-        posizione += generatore.choice([-1.0, 1.0])
-        percorso.append(posizione)
-    return percorso
