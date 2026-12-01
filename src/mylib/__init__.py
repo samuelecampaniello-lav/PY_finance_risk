@@ -5,7 +5,7 @@ This file works as a package for all written functions: from mylib import <funct
 Remember to always add here the new functions.
 """
 
-import random
+import random as rnd
 from .SC_analysis import factorial
 from .SC_random import lista_casuale, numero_casuale, passeggiata_casuale
 
