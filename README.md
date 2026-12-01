@@ -20,7 +20,7 @@ IGNORED BY GitHub:
 - .git/                 &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; contains the committment cronology for GitHub
 - .venv/                &emsp;&emsp;&emsp;&emsp;&emsp;&emsp; contains the environment, created by pyproject.toml
 - .pytest_cache         &emsp;&emsp;&emsp; storage space for pytest
-- tests/__pycache__     &emsp;&emsp;&emsp; storage space for pytest
+- tests/__pycache __    &emsp; storage space for pytest
 - src/mylib.egg-info    &emsp; identifiers of mylib for pyproject
 
 
