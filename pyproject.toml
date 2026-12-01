@@ -1,10 +1,14 @@
 # INFO FOR PIP
 
-# name and python version
+# name and python version + dependencies
 [project]
 name = "mylib"
 version = "0.1.0"
 requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 # set up tool for the package
 [build-system]

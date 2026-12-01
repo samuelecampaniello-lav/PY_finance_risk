@@ -1,18 +1,16 @@
-"""mylib: la tua libreria personale.
+"""
+MYLIB: PERSONAL LIBRARY
 
-Questo file rende la cartella un pacchetto e riesporta le funzioni, così
-negli script basta scrivere: from mylib import somma
-Ogni volta che aggiungi una funzione nuova, aggiungila qui (import e __all__).
+This file works as a package for all written functions: from mylib import <function_name>
+Remember to always add here the new functions.
 """
 
-from .algebra import media, prodotto, radici_secondo_grado, somma
-from .casuale import lista_casuale, numero_casuale, passeggiata_casuale
+import random
+from .SC_analysis import factorial
+from .SC_random import lista_casuale, numero_casuale, passeggiata_casuale
 
 __all__ = [
-    "media",
-    "prodotto",
-    "radici_secondo_grado",
-    "somma",
+    "factorial",
     "lista_casuale",
     "numero_casuale",
     "passeggiata_casuale",

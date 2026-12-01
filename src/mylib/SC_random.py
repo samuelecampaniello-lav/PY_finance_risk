@@ -1,11 +1,8 @@
-"""Funzioni per generare numeri casuali.
+"""
+RANDOM NUMBERS GENERATION
 
-Il file si chiama casuale.py e non random.py per non oscurare il modulo
-random della libreria standard.
-
-Il parametro `seme` rende i risultati riproducibili: con lo stesso seme
-si ottiene sempre lo stesso risultato. Senza seme (None) il risultato
-cambia a ogni chiamata.
+There's already a random.py in the standard library, and this file is reliant on it.
+Remember to choose a seed accordingly, to allow reproducibility of results.
 """
 
 import random
