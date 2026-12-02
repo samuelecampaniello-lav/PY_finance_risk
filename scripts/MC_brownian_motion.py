@@ -11,13 +11,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main() -> None:
     # Assign values to variables
-    value_0, mean, stdev, dt, days= 100.0, 0.1, 0.25, 1/365, 365*20
+    value_0, mean_y, stdev_y, dt, days= 100.0, 0.1, 0.25, 1/365, 365*20
     N_trajectories = 100
     seed = 273
 
     # Simulate the 2 brownian motions
-    results_abm = SC.abm(value_0, mean, stdev, dt, days, N_trajectories, seed)
-    results_gbm = SC.gbm(value_0, mean, stdev, dt, days, N_trajectories, seed)
+    results_abm = SC.abm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
+    results_gbm = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
 
     # Print the results on graphs
     SC.traj_plot(results_abm, dt, ROOT / "pictures", "Arithmetic")

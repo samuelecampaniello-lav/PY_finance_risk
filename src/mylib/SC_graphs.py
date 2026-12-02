@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Prints a set of trajectories of fixed length, together
-def traj_plot (trajectories: np.ndarray, dt:float, folder:Path, filename:str) -> None:
+def traj_plot (trajectories: np.ndarray, dt:float, folder:Path, filename:str):
 
     # Measure matrix size
     M, N = trajectories.shape
