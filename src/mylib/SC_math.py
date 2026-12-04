@@ -1,8 +1,7 @@
 """
 PURE MATH 
 
-More specifically, needed math I made myself 
-that didn't fit anywhere else 
+More specifically, needed math I made myself that didn't fit anywhere else 
 """
 
 import numpy as np

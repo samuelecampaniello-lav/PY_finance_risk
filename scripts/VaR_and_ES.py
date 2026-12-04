@@ -6,9 +6,7 @@ The results are shown in histograms, with lines indicating losses.
 Run from root with:  make run PROG=VaR_and_ES
 """
 import matplotlib.pyplot as plt
-from pathlib import Path
 import mylib as SC
-ROOT = Path(__file__).resolve().parent.parent
 
 def main() -> None:
     # Assign values to variables
@@ -47,7 +45,7 @@ def main() -> None:
     fig1.tight_layout()
 
     # Save in the folder with chosen name
-    fig1.savefig(ROOT / "pictures" / (filename+".png"), dpi=300, bbox_inches="tight")
+    fig1.savefig(SC.ROOT / "pictures" / (filename+".png"), dpi=300, bbox_inches="tight")
     
     # Close the plot
     plt.close(fig1)

@@ -4,9 +4,7 @@ EXAMPLE PROGRAM
 Run from root with:  make run PROG=example  or  python scripts/example.py
 """
 
-from pathlib import Path
 import mylib as SC
-ROOT = Path(__file__).resolve().parent.parent
 
 # Main
 def main() -> None:

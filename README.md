@@ -31,5 +31,11 @@ COMMANDS DEFINED (from root, when the environment is active):
 
 
 WORK IN PROGRESS/TO DO LIST:
+- reading and writing CSV
+- linear regression
+- EWMA model generation
+- ARMA models generation
+- GARCH models generation
+- regressions for all of above?
 - 3+ assets Markowitz portfolio
-- 
+

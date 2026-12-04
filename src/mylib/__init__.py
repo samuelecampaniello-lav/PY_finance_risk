@@ -5,11 +5,12 @@ This file works as a package for all written functions: from mylib import <funct
 Remember to always add here the new functions.
 """
 
+from .SC_data    import write_CSV, read_CSV, delete
 from .SC_finance import returns, log_returns, historic_VaR, historic_ES, parametric_VaR, parametric_ES
-from .SC_global import DAYS_PER_YEAR, T_STUDENT_DOF
-from .SC_graphs import traj_plot, hist_plot
-from .SC_math import means, stdevs, qtiles
-from .SC_random import gauss_steps, fat_tailed_steps, abm, gbm, fat_tailed_gbm
+from .SC_global  import DAYS_PER_YEAR, T_STUDENT_DOF, ROOT
+from .SC_graphs  import traj_plot, hist_plot
+from .SC_math    import means, stdevs, qtiles
+from .SC_random  import gauss_steps, fat_tailed_steps, abm, gbm, fat_tailed_gbm
 
 __all__ = [
     "returns",
@@ -20,6 +21,7 @@ __all__ = [
     "parametric_ES",
     "DAYS_PER_YEAR",
     "T_STUDENT_DOF",
+    "ROOT",
     "traj_plot",
     "hist_plot",
     "means",
