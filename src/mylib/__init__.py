@@ -5,22 +5,29 @@ This file works as a package for all written functions: from mylib import <funct
 Remember to always add here the new functions.
 """
 
+from .SC_finance import returns, log_returns, historic_VaR, historic_ES, parametric_VaR, parametric_ES
+from .SC_global import DAYS_PER_YEAR, T_STUDENT_DOF
 from .SC_graphs import traj_plot, hist_plot
 from .SC_math import means, stdevs, qtiles
-from .SC_random import gauss_steps, abm, gbm
-from .SC_finance import returns, log_returns, historic_VaR, historic_ES
+from .SC_random import gauss_steps, fat_tailed_steps, abm, gbm, fat_tailed_gbm
 
 __all__ = [
+    "returns",
+    "log_returns",
+    "historic_VaR",
+    "historic_ES",
+    "parametric_VaR",
+    "parametric_ES",
+    "DAYS_PER_YEAR",
+    "T_STUDENT_DOF",
     "traj_plot",
     "hist_plot",
     "means",
     "stdevs",
-    "qtiles"
+    "qtiles",
     "gauss_steps",
+    "fat_tailed_steps",
     "abm",
     "gbm",
-    "returns",
-    "log_returns",
-    "historic_VaR"
-    "historic_ES"
+    "fat_tailed_gbm"
 ]

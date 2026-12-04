@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main() -> None:
     # Assign values to variables
-    value_0, mean_y, stdev_y, dt, days= 100.0, 0.1, 0.25, 1/365, 365*20
+    value_0, mean_y, stdev_y, dt, days= 100.0, 0.1, 0.25, 1/SC.DAYS_PER_YEAR, 20*SC.DAYS_PER_YEAR
     N_trajectories = 100
     seed = 273
 

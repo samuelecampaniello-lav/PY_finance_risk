@@ -4,6 +4,7 @@ FINANCE CALCULATIONS
 The substance of the whole project hopefully
 """
 
+import scipy as sp
 import numpy as np
 import mylib as SC
 
@@ -57,3 +58,24 @@ def historic_ES (ret:np.ndarray, capital:float, clvl:float) -> np.ndarray:
 
     # Return the expected shortfall
     return m*capital
+
+# Calculates the VaR from given gaussian parameters
+def parametric_VaR (mu:float, sigma:float, capital:float, clvl:float) -> float:
+
+    # Calculate Z value
+    z = sp.norm.ppf(clvl/100)
+
+    # Return the VaR
+    return capital*(z*sigma - mu)
+
+# Calculates the ES from given gaussian parameters
+def parametric_ES (mu:float, sigma:float, capital:float, clvl:float) -> float:
+
+    # Calculate Z value
+    z = sp.norm.ppf(clvl/100)
+
+    # Calculate the gaussian in Z
+    phi = sp.norm.pdf(z)
+
+    # Return the ES
+    return capital*( sigma*phi/(1-clvl/100) -mu)

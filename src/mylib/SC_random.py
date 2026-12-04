@@ -6,8 +6,9 @@ Remember to choose the seeds accordingly, to allow reproducibility of results.
 """
 
 import numpy as np
+from .SC_global import T_STUDENT_DOF
 
-# simulates M sets of N normally distributed steps
+# Simulates M sets of N normally distributed steps
 def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
 
     # Initialize random number generator
@@ -19,8 +20,22 @@ def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
     # Return the matrix
     return steps
 
+# Simulates M sets of N t-student distributed steps
+def fat_tailed_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
 
-# simulates M arithmetic brownian motions, with N points (N-1 steps) of length dt
+    # Initialize random number generator
+    generator = np.random.default_rng(seed)
+
+    # Select degrees of freedom (usually 4-6)
+    df= T_STUDENT_DOF
+
+    # Generate MxN matrix (correctly normalized stdev)
+    steps = mu + sigma* np.sqrt((df - 2) / df)*generator.standard_t(df=df, size=(M,N))
+    
+    # Return the matrix
+    return steps
+
+# Simulates M arithmetic brownian motions, with N points (N-1 steps) of length dt
 def abm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
     
     # Generate M sets of N normally distributed steps
@@ -35,8 +50,7 @@ def abm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | Non
     # Return overall motions
     return np.hstack((start, motion))
 
-
-# simulates M geometric brownian motions, with N points (N-1 steps) of length dt
+# Simulates M geometric brownian motions, with N points (N-1 steps) of length dt
 def gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
     
     # Generate M arithmetic brownian motions of length N
@@ -48,3 +62,14 @@ def gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | Non
     # Return the path
     return actual_path
 
+# Simulates M t-student geometric brownian motions, with N points (N-1 steps) of length dt
+def fat_tailed_gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
+    
+    # Generate M sets of N-1 t-student distributed returns
+    ret = fat_tailed_steps(mu, sigma, N-1, M, seed)
+    
+    # Derive daily multiplication factors (1+R)
+    fact = np.hstack((np.ones((M, 1)), 1 + ret))
+
+    # Return the path given by horizontally multiplied factors
+    return S_0*np.cumprod(fact, 1)
