@@ -88,7 +88,7 @@ def hist_plot (
         fig = ax.figure
 
     # Plot the actual histogram
-    ax.hist(data, bins="auto", density=True, alpha=0.7, color="blue")
+    ax.hist(data, bins="auto", alpha=0.7, color="blue")
 
     # Write a title on the image
     ax.set_title(f"Histogram of {N} datapoints")
