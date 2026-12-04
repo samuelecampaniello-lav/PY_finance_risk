@@ -1,5 +1,5 @@
 """
-COMMIT DIARY
+COMMIT JOURNAL
 Builds docs/commit_diary.md from the whole git history, newest first.
 Only the standard library is used, so any Python can run it.
 
