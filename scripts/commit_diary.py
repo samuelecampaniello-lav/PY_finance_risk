@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # File that will contain the diary
 OUTPUT = ROOT / "docs" / "commit_diary.md"
 
+# Title of the automatic commits made by "make publish": they are left out of the diary
+AUTO_SUBJECT = "Update commit diary"
+
 # Format of each commit: short hash, date, title, body, then an end-of-entry mark
 # (%x1f and %x1e are control characters: they never appear in commit messages)
 GIT_FORMAT = "%h%x1f%ad%x1f%s%x1f%b%x1e"
@@ -55,6 +58,10 @@ def read_history() -> list[tuple[str, str, str, str]]:
         
         # Split the chunk into its four parts
         sha, date, subject, body = raw.split(FIELD)
+
+        # Skip the automatic commits that only update the diary
+        if subject == AUTO_SUBJECT:
+            continue
         
         # Store the commit in the list
         entries.append((sha, date, subject, body.strip()))
