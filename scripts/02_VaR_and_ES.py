@@ -3,7 +3,7 @@ HISTORICAL VALUE AT RISK AND EXPECTED SHORTFALL
 Simulates a market, extrapolates returns, calculates VaR and ES.
 The results are shown in histograms, with lines indicating losses.
 
-Run from root with:  make run PROG=VaR_and_ES
+Run from root with:  make run PROG=02_VaR_and_ES
 """
 import matplotlib.pyplot as plt
 import mylib as SC

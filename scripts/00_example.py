@@ -1,7 +1,7 @@
 """
 EXAMPLE PROGRAM
 
-Run from root with:  make run PROG=example  or  python scripts/example.py
+Run from root with:  make run PROG=00_example
 """
 
 import mylib as SC

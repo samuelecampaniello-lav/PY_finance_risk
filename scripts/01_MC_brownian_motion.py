@@ -3,7 +3,7 @@ MONTE CARLO - BROWNIAN MOTIONS
 Simulates a given number of arithmetic and geometric brownian motion, 
 then makes graphs of the trajectories
 
-Run from root with:  make run PROG=MC_brownian_motion
+Run from root with:  make run PROG=01_MC_brownian_motion
 """
 
 import mylib as SC
