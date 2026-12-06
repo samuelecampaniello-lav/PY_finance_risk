@@ -12,7 +12,6 @@ def main() -> None:
     print(R,"! =", SC.factorial(R))
 
 
-# These lines ensure the main function, as defined above, 
-# is run when the program is called
+# These lines ensure the main function, as defined above, is run when the program is called
 if __name__ == "__main__":
     main()

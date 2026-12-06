@@ -9,7 +9,7 @@ import numpy as np
 from .SC_global import T_STUDENT_DOF
 
 # Simulates M sets of N normally distributed steps
-def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
+def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int| None=None) -> np.ndarray:
 
     # Initialize random number generator
     generator = np.random.default_rng(seed)
@@ -21,7 +21,7 @@ def gauss_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
     return steps
 
 # Simulates M sets of N t-student distributed steps
-def fat_tailed_steps(mu:float, sigma:float, N:int, M:int, seed:int ) -> np.ndarray:
+def fat_tailed_steps(mu:float, sigma:float, N:int, M:int, seed:int| None=None) -> np.ndarray:
 
     # Initialize random number generator
     generator = np.random.default_rng(seed)
@@ -66,7 +66,7 @@ def gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | Non
 def fat_tailed_gbm(S_0:float, mu:float, sigma:float, dt:float, N:int, M:int, seed:int | None=None) -> np.ndarray:
     
     # Generate M sets of N-1 t-student distributed returns
-    ret = fat_tailed_steps(mu, sigma, N-1, M, seed)
+    ret = fat_tailed_steps(mu*dt, sigma*np.sqrt(dt), N-1, M, seed)
     
     # Derive daily multiplication factors (1+R)
     fact = np.hstack((np.ones((M, 1)), 1 + ret))

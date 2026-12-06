@@ -5,12 +5,11 @@ The results are shown in histograms, with lines indicating losses.
 
 Run from root with:  make run PROG=02_VaR_and_ES
 """
-import matplotlib.pyplot as plt
 import mylib as SC
 
 def main() -> None:
     # Assign values to variables
-    value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 30*SC.DAYS_PER_YEAR
+    value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 300*SC.DAYS_PER_YEAR
     capital, confidence = 100000, 95
     N_trajectories = 1
     seed = 273
@@ -41,17 +40,10 @@ def main() -> None:
     # Set the title
     ax1.set_title('Return distribution with VaR and ES')
 
-    # Fit to the image size
-    fig1.tight_layout()
-
-    # Save in the folder with chosen name
-    fig1.savefig(SC.ROOT / "pictures" / (filename+".png"), dpi=300, bbox_inches="tight")
-    
-    # Close the plot
-    plt.close(fig1)
+    # Save and close the plot
+    SC.save_plot(fig1, SC.ROOT / "pictures", filename)
 
 
-# These lines ensure the main function, as defined above, 
-# is run when the program is called
+# These lines ensure the main function, as defined above, is run when the program is called
 if __name__ == "__main__":
     main()

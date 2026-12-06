@@ -5,7 +5,6 @@ then makes graphs of the trajectories
 
 Run from root with:  make run PROG=01_MC_brownian_motion
 """
-
 import mylib as SC
 
 def main() -> None:

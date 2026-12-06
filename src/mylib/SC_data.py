@@ -75,10 +75,10 @@ def write_CSV(array: np.ndarray, filename: str, folder: str, **kwargs) -> Option
 # Deletes a file from data/<folder>, only one file at a time
 def delete_data(filename: str, folder: str, is_missing_ok:bool = False) -> None:
 
-    # Refuse any folder that is not output or temp (input holds the original data)
+    # Refuse any folder that is not output, temp or input
     if folder not in ("output", "temp", "input"):
         raise ValueError(f"Folder must be input/output/temp, got {folder!r}")
-
+    
     # Turn the file name into a Path object
     obj = Path(filename)
 
@@ -87,7 +87,7 @@ def delete_data(filename: str, folder: str, is_missing_ok:bool = False) -> None:
         raise ValueError("Filename must be a plain name, without folders")
 
     # Stop if the suffix is missing (flexible for various file types)
-    if obj.suffix == None:
+    if not obj.suffix:
         raise ValueError(f"Forgot to add the suffix to the file to be deleted")
 
     # Complete the data path
