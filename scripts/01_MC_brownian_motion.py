@@ -10,7 +10,7 @@ import mylib as SC
 def main() -> None:
     # Assign values to variables
     value_0, mean_y, stdev_y, dt, days= 100.0, 0.1, 0.25, 1/SC.DAYS_PER_YEAR, 20*SC.DAYS_PER_YEAR
-    N_trajectories = 100
+    N_trajectories = 200
     seed = 273
 
     # Simulate the 2 brownian motions
@@ -18,8 +18,8 @@ def main() -> None:
     results_gbm = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
 
     # Print the results on graphs
-    SC.traj_plot(results_abm, dt, SC.ROOT / "pictures", "Arithmetic")
-    SC.traj_plot(results_gbm, dt, SC.ROOT / "pictures", "Geometric")
+    SC.trj_plot(results_abm, dt, folder=SC.ROOT/"pictures", filename="Arithmetic")
+    SC.trj_plot(results_gbm, dt, folder=SC.ROOT/"pictures", filename="Geometric")
 
 
 # These lines ensure the main function, as defined above, is run when the program is called

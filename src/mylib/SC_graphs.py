@@ -29,7 +29,7 @@ def save_plot(fig: Figure, folder: Path, filename: str) -> None:
 
 
 # Prints a set of trajectories of fixed length, together
-def traj_plot (
+def trj_plot (
     trajectories: np.ndarray, 
     dt:float, 
     ax:Axes | None=None, 
@@ -54,7 +54,7 @@ def traj_plot (
         fig = ax.figure
     
     # Plot the trajectories (alpha is transparency)
-    ax.plot(x_axis, trajectories.T, color="red", alpha=0.15, linewidth=0.6)
+    ax.plot(x_axis, trajectories.T, color="steelblue", alpha=0.2, linewidth=0.6)
     
     # Write a title on the image
     ax.set_title(f"{M} trajectories of {N} steps (S_0 = {trajectories[0,0]})")
@@ -96,7 +96,7 @@ def hist_plot (
         fig = ax.figure
 
     # Plot the actual histogram
-    ax.hist(data, bins="auto", alpha=0.7, color="blue")
+    ax.hist(data, bins="auto", alpha=0.7, color="steelblue")
 
     # Write a title on the image
     ax.set_title(f"Histogram of {N} datapoints")
@@ -141,7 +141,7 @@ def scatter_plot(
         fig = ax.figure
 
     # Plot the points (s is pointsize, alpha is transparency)
-    ax.scatter(x, y, s=8, color="blue", alpha=0.7)
+    ax.scatter(x, y, s=8, color="steelblue", alpha=0.7)
 
     # Write the axis labels
     if ax.get_xlabel()=="": ax.set_xlabel("x")
