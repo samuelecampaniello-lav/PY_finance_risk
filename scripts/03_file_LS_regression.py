@@ -13,11 +13,10 @@ def main() -> None:
     # Assign values to variables
     value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 20*SC.DAYS_PER_YEAR
     N_trajectories = 1
-    seed = 273
     filename = "Cache_for_fit"
 
     # Generate the market 
-    mkt = SC.fat_tailed_gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
+    mkt = SC.fat_tailed_gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
 
     # Write the data in a .csv file
     SC.write_CSV( mkt, filename, "temp")

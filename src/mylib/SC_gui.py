@@ -7,15 +7,14 @@ The classes and other tools to manage the interactive scripts
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, TextBox
-from .SC_global import DAYS_PER_YEAR, ROOT
-from .SC_graphs import save_plot
+from .SC_global import DAYS_PER_YEAR, ROOT, SEED
 
 # Interactive window: the sliders set the parameters of a brownian motion and the trajectories are redrawn
 class InteractiveTrj:
 
 
     # Builds the window and connects the controls; "model" is the function that simulates the motion
-    def __init__(self, model, value_0: float = 100.0, seed: int = 273):
+    def __init__(self, model, value_0: float = 100.0, seed:int |None=SEED):
 
         # Store the simulation function, must have the signature of abm / gbm
         self.model = model
@@ -116,7 +115,6 @@ class InteractiveTrj:
             ax.set_visible(False)
 
         # Fix size and save
-        #self.fig.tight_layout()
         self.fig.savefig(ROOT / "pictures" / filename, dpi=300, bbox_inches="tight")
 
         # Show the widgets again

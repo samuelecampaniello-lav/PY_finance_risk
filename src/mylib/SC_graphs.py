@@ -4,6 +4,7 @@ GRAPHS PRINTING
 To simply plot what you need
 """
 from .SC_global import LinearFit
+from .SC_classes import Asset
 from typing import Tuple, Optional
 from pathlib import Path
 from matplotlib.axes import Axes
@@ -30,8 +31,7 @@ def save_plot(fig: Figure, folder: Path, filename: str) -> None:
 
 # Prints a set of trajectories of fixed length, together
 def trj_plot (
-    trajectories: np.ndarray, 
-    dt:float, 
+    asset:Asset, 
     ax:Axes | None=None, 
     folder:Path | None=None, 
     filename:str | None=None
@@ -41,8 +41,8 @@ def trj_plot (
     if (folder is None) != (filename is None):
         raise ValueError("You need both folder and filename, or neither")
     
-    # Measure matrix size
-    M, N = trajectories.shape
+    # Measure data size
+    M, N, dt = Asset.trj_par.N_trj, Asset.trj_par.length, Asset.trj_par.step
     
     # Prepare x axis length
     x_axis = np.linspace(0, (N-1)*dt, N)
@@ -54,10 +54,10 @@ def trj_plot (
         fig = ax.figure
     
     # Plot the trajectories (alpha is transparency)
-    ax.plot(x_axis, trajectories.T, color="steelblue", alpha=0.2, linewidth=0.6)
+    ax.plot(x_axis, Asset.prices.T, color="steelblue", alpha=0.2, linewidth=0.6)
     
     # Write a title on the image
-    ax.set_title(f"{M} trajectories of {N} steps (S_0 = {trajectories[0,0]})")
+    ax.set_title(f"{M} trajectories of {N} steps (S_0 = {Asset.prices[0,0]})")
     
     # Draw a grid underneath
     ax.grid(True, alpha=0.15)

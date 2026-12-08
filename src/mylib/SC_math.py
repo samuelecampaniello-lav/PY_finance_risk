@@ -11,22 +11,14 @@ from .SC_global import LinearFit
 # Given M sets of N numbers, returns the means
 def means (data:np.ndarray) -> np.ndarray:
 
-    if data.ndim == 1:
-        # Vectors don't distinguish axis
-        return np.mean(data)
-    else:
-        # axis=1 means horizontal
-        return np.mean(data, axis=1)
+    # axis=1 means horizontal but accepts 1-line
+    return np.mean(data, axis=-1)
 
 # Given M sets of N numbers, returns the standard deviations
 def stdevs (data:np.ndarray) -> np.ndarray:
     
-    if data.ndim == 1:
-        # Vectors don't distinguish axis
-        return np.std(data)
-    else:
-        # axis=1 means horizontal, ddof=1 makes unbiased
-        return np.std(data, axis=1, ddof=1)
+    # axis=1 means horizontal but accepts 1-line, ddof=1 makes unbiased
+    return np.std(data, axis=-1, ddof=1)
 
 # Given N measurements of M variables, returns the cov matrix
 def cov_matrix (data:np.ndarray) -> np.ndarray:
@@ -37,12 +29,8 @@ def cov_matrix (data:np.ndarray) -> np.ndarray:
 # Given M vectors of N numbers, returns the given quantiles
 def qtiles (data:np.ndarray, value:float) -> np.ndarray:
     
-    if data.ndim == 1:
-        # Vectors don't distinguish axis
-        return np.quantile(data, value)
-    else:
-        # axis=1 means horizontal       
-        return np.quantile(data, value, axis=1)
+    # axis=1 means horizontal but accepts 1-line    
+    return np.quantile(data, value, axis=-1)
 
 # Given the vectors for x and y, makes a LS regression
 def linear_fit(x: np.ndarray, y: np.ndarray) -> LinearFit:

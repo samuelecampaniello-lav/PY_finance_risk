@@ -12,7 +12,7 @@ import pandas as pd
 
 
 # Reads a csv from data/<folder>, puts content into a ndarray
-def read_CSV(filename: str, folder: str, **kwargs) -> np.ndarray:
+def read_CSV(folder: str, filename: str, **kwargs) -> np.ndarray:
 
     # Refuse any folder that is not input or temp
     if folder not in ("input", "temp"):
@@ -40,7 +40,7 @@ def read_CSV(filename: str, folder: str, **kwargs) -> np.ndarray:
 
 
 # Writes data (ndarray) as a .csv into data/<folder>; returns the path written
-def write_CSV(array: np.ndarray, filename: str, folder: str, **kwargs) -> Optional[Path]:
+def write_CSV(array: np.ndarray, folder: str, filename: str, **kwargs) -> Optional[Path]:
 
     # Refuse any folder that is not output or temp
     if folder not in ("output", "temp"):
@@ -73,7 +73,7 @@ def write_CSV(array: np.ndarray, filename: str, folder: str, **kwargs) -> Option
     return path
 
 # Deletes a file from data/<folder>, only one file at a time
-def delete_data(filename: str, folder: str, is_missing_ok:bool = False) -> None:
+def delete_data(folder: str, filename: str, is_missing_ok:bool = False) -> None:
 
     # Refuse any folder that is not output, temp or input
     if folder not in ("output", "temp", "input"):

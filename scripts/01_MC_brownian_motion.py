@@ -9,13 +9,16 @@ import mylib as SC
 
 def main() -> None:
     # Assign values to variables
-    value_0, mean_y, stdev_y, dt, days= 100.0, 0.1, 0.25, 1/SC.DAYS_PER_YEAR, 20*SC.DAYS_PER_YEAR
-    N_trajectories = 200
-    seed = 273
+    tp = SC.TrjPar(N_trj=200,  length=20*SC.DAYS_PER_YEAR)
+    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
+    
+    # I want to generate M trajectories with  m=0.1, s=0.25 
+    # Is the only way to do it making a ndarray of size (M,1)?
+    # Can't I have some function / initialization to do it?
 
     # Simulate the 2 brownian motions
-    results_abm = SC.abm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
-    results_gbm = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
+    results_abm = SC.abm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
+    results_gbm = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
 
     # Print the results on graphs
     SC.trj_plot(results_abm, dt, folder=SC.ROOT/"pictures", filename="Arithmetic")

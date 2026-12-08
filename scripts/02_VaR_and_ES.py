@@ -12,11 +12,10 @@ def main() -> None:
     value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 300*SC.DAYS_PER_YEAR
     capital, confidence = 100000, 95
     N_trajectories = 1
-    seed = 273
     filename = "VaR_and_ES"
 
     # Simulate the market
-    market = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories, seed)
+    market = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
 
     # Derive the returns
     ret = SC.returns(market)

@@ -9,8 +9,10 @@ from typing import NamedTuple
 import numpy as np
 
 # Reoccurring parameters
+S_0= 100
 DAYS_PER_YEAR = 252
 T_STUDENT_DOF = 5
+SEED = 273
 
 # Useful paths to directories
 ROOT = Path(__file__).resolve().parents[2]
