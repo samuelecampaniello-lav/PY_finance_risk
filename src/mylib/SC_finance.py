@@ -59,14 +59,14 @@ def historic_ES (ret:np.ndarray, capital:float, clvl:float) -> np.ndarray:
         raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
 
     # Order the returns horizontally
-    ordered = np.sort(ret, axis=1)
+    ordered = np.sort(ret, axis=-1)
 
     # Pick how many to average (fix for python numbers)
     N = ret.shape[1]
     n = max(1, int(np.ceil((1 - clvl/100) * N - 1e-9)))
 
     # Find the mean of those n values
-    m = -ordered[:, :n].mean(axis=1)
+    m = -ordered[:, :n].mean(axis=-1)
 
     # Return the expected shortfall
     return m*capital

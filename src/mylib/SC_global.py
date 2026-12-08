@@ -20,7 +20,7 @@ INPUT_DATA = ROOT / "data" / "input"
 OUTPUT_DATA = ROOT / "data" / "output"
 TEMP_DATA = ROOT / "data" / "temp"
 
-# Types
+# Types (to be moved)
 class LinearFit(NamedTuple):
     slope: np.ndarray
     intercept: np.ndarray

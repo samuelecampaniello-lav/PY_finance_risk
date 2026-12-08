@@ -82,7 +82,6 @@ def gbm(
     # Return the path
     return data
 
-
 # Simulates M t-student geometric brownian motions, with N points (N-1 steps) of length dt
 def fat_tailed_gbm(
     tp:TrjPar, 

@@ -1,5 +1,5 @@
 # defines default PROG variable
-PROG ?= example
+PROG ?= 00_example
 
 # ENVIRONMENT FUNCTIONS
 # names of all "make" functions defined

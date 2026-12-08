@@ -38,7 +38,6 @@ def read_CSV(folder: str, filename: str, **kwargs) -> np.ndarray:
     # Convert to floats and transpose (one series per row)
     return dframe.to_numpy(dtype=float).T
 
-
 # Writes data (ndarray) as a .csv into data/<folder>; returns the path written
 def write_CSV(array: np.ndarray, folder: str, filename: str, **kwargs) -> Optional[Path]:
 
@@ -73,7 +72,7 @@ def write_CSV(array: np.ndarray, folder: str, filename: str, **kwargs) -> Option
     return path
 
 # Deletes a file from data/<folder>, only one file at a time
-def delete_data(folder: str, filename: str, is_missing_ok:bool = False) -> None:
+def delete_data(folder: str, filename: str, is_missing_ok:bool|None=False) -> None:
 
     # Refuse any folder that is not output, temp or input
     if folder not in ("output", "temp", "input"):

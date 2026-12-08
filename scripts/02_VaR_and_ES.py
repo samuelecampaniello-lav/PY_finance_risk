@@ -8,24 +8,22 @@ Run from root with:  make run PROG=02_VaR_and_ES
 import mylib as SC
 
 def main() -> None:
+    
     # Assign values to variables
-    value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 300*SC.DAYS_PER_YEAR
+    tp = SC.TrjPar(N_trj=1,  length=20*SC.DAYS_PER_YEAR)
+    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
     capital, confidence = 100000, 95
-    N_trajectories = 1
     filename = "VaR_and_ES"
 
-    # Simulate the market
-    market = SC.gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
+    # Simulate the asset
+    market = SC.Asset( SC.gbm(tp, rp) )
 
-    # Derive the returns
-    ret = SC.returns(market)
-
-    # Calculate VaR and ES
-    var = SC.historic_VaR(ret, capital, confidence)[0]
-    es = SC.historic_ES(ret, capital, confidence)[0]
+    # Calculate historic VaR and ES
+    var = market.historic_VaR(confidence, capital)[0]
+    es  = market.historic_ES (confidence, capital)[0]
 
     # Plot the histograms
-    fig1, ax1 = SC.hist_plot(capital*ret)
+    fig1, ax1 = SC.hist_plot(capital*market.returns)
 
     # Vertical line for VaR
     ax1.axvline(-var, color='red', linestyle='-', linewidth=2, label=f'VaR {confidence}%: {var:.3f}')
