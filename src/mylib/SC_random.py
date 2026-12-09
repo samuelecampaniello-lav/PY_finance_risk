@@ -71,10 +71,10 @@ def gbm(
 ) -> np.ndarray:
     
     # Calculate the parameters for the abm
-    rp_a = RetPar(means= rp.means*dt - 0.5*(rp.stdevs**2), stdevs= rp.stdevs)
+    rp_a = RetPar(means= rp.means - 0.5*(rp.stdevs**2), stdevs= rp.stdevs)
     
     # Generate M arithmetic brownian motions of length N
-    log_path = abm(tp, rp_a, s_0=0, seed=seed)
+    log_path = abm(tp, rp_a, s_0=0, dt=dt, seed=seed)
     
     # Derive geometric motion by exponentiating
     data = s_0 * np.exp(log_path)

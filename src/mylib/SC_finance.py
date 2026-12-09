@@ -4,10 +4,8 @@ FINANCE CALCULATIONS
 The substance of the whole project hopefully
 """
 
-import scipy as sp
 import numpy as np
-from .SC_math import qtiles
-from .SC_classes import RetPar
+from scipy.stats import norm
 
 # Given market prices, calculates all simple returns
 def returns (prices:np.ndarray) -> np.ndarray:
@@ -37,58 +35,57 @@ def max_drawdown(prices:np.ndarray) -> np.ndarray:
     drawdown = (prices - peak) / peak
     return np.min(drawdown, axis=-1) 
 
+# For calculating various measures of risk for assets and portfolios
+class RiskMeasures:
 
-# Calculates the VaR from given historical returns
-def historic_VaR (ret:np.ndarray, capital:float, clvl:float) -> np.ndarray:
+    # Calculates the VaR from historical returns
+    def historic_VaR(self, clvl:float, capital:float|None=1) -> np.ndarray:
 
-    # Check if the threshold is acceptable
-    if not 0<= clvl <= 100:
-        raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
-
-    # Select the quantile (uses safety margin percentages)
-    loss= -qtiles(ret, 1-clvl/100)
-
-    # Return the value at risk
-    return loss*capital
-
-# Calculates the ES from given historical returns
-def historic_ES (ret:np.ndarray, capital:float, clvl:float) -> np.ndarray:
+        # Check if the threshold is acceptable
+        if not 0<= clvl <= 100:
+            raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
     
-    # Check if the threshold is acceptable
-    if not 0<= clvl <= 100:
-        raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
+        # Select the quantile (uses safety margin percentages)
+        loss= -np.quantile(self.returns, 1-clvl/100, axis=-1)
+        
+        # Return the value at risk
+        return loss*capital
+    
+    # Calculates the ES from historical returns
+    def historic_ES (self, clvl:float, capital:float|None=1) -> np.ndarray:
+        
+        # Check if the threshold is acceptable
+        if not 0<= clvl <= 100:
+            raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
+    
+        # Order the returns horizontally
+        ordered = np.sort(self.returns, axis=-1)
+    
+        # Pick how many to average (fix for python numbers)
+        n = max(1, int(np.ceil((1 - clvl/100)*(self.trj.length-1) - 1e-9)))
+    
+        # Return the expected shortfall
+        return -ordered[..., :n].mean(axis=-1)*capital
+    
+    # Calcualtes the VaR from return parameters
+    def parametric_VaR (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    
+        # Calculate Z value
+        z = norm.ppf(clvl/100)
+    
+        # Return the VaR
+        return capital*(z*self.ret.stdevs - self.ret.means)
+    
+    # Calculates the ES from return parameters
+    def parametric_ES (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    
+        # Calculate Z value
+        z = norm.ppf(clvl/100)
+    
+        # Calculate the gaussian in Z
+        phi = norm.pdf(z)
+    
+        # Return the ES
+        return capital*( self.ret.stdevs*phi/(1-clvl/100) -self.ret.means)
 
-    # Order the returns horizontally
-    ordered = np.sort(ret, axis=-1)
-
-    # Pick how many to average (fix for python numbers)
-    N = ret.shape[1]
-    n = max(1, int(np.ceil((1 - clvl/100) * N - 1e-9)))
-
-    # Find the mean of those n values
-    m = -ordered[:, :n].mean(axis=-1)
-
-    # Return the expected shortfall
-    return m*capital
-
-# Calculates the VaR from given gaussian parameters
-def parametric_VaR (rp:RetPar, capital:float, clvl:float) -> float:
-
-    # Calculate Z value
-    z = sp.norm.ppf(clvl/100)
-
-    # Return the VaR
-    return capital*(z*rp.stdevs - rp.means)
-
-# Calculates the ES from given gaussian parameters
-def parametric_ES (rp:RetPar, capital:float, clvl:float) -> float:
-
-    # Calculate Z value
-    z = sp.norm.ppf(clvl/100)
-
-    # Calculate the gaussian in Z
-    phi = sp.norm.pdf(z)
-
-    # Return the ES
-    return capital*( rp.stdevs*phi/(1-clvl/100) -rp.means)
 

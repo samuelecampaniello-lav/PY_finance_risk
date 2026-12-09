@@ -61,6 +61,9 @@ class DataFiles:
         # Complete the data path
         path = OUTPUT_DATA / obj if folder == "output" else TEMP_DATA / obj
 
+        # Make the directory if absent
+        path.parent.mkdir(parents=True, exist_ok=True)
+
         # Make it a matrix and transpose, save as DataFrame
         dframe = pd.DataFrame(np.atleast_2d(self.data).T)
 

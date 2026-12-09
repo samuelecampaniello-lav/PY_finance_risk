@@ -13,7 +13,7 @@ from matplotlib import pyplot as plt
 from .SC_data import DataFiles
 from .SC_graphs import save_plot
 from .SC_global import DAYS_PER_YEAR
-from .SC_mixin import RiskMeasures
+from .SC_finance import RiskMeasures
 
 # Class for parameters of trajectories-like data
 class TrjPar:
@@ -65,11 +65,18 @@ class RetPar:
         
         # Parameters given data
         if data is not None:
-            self.means = np.mean(data, axis=-1)
-            self.stdevs= np.std (data, axis=-1, ddof=1)
+            # axis -1 horizontal, ddof 1 unbiased, keepdims returns (M,1)
+            self.means = np.mean(data, axis=-1, keepdims=True)
+            self.stdevs= np.std (data, axis=-1, ddof=1, keepdims=True)
 
         # Parameters given explicitly
         if (means is not None) and (stdevs is not None):
+            
+            # Makes a column vector (M,1) with the data if float
+            if np.ndim(means)  == 1: 
+                means  = np.asarray(means,  dtype=float)[:, None]
+            if np.ndim(stdevs) == 1: 
+                stdevs = np.asarray(stdevs, dtype=float)[:, None]
             self.means, self.stdevs = means, stdevs
         
 
@@ -88,7 +95,9 @@ class Asset(RiskMeasures, DataFiles):
             raise ValueError("Pick at least one initialization for Asset")
         if (values is not None) and ((folder is not None) or (filename is not None)):
             raise ValueError("Pick only one initialization for Asset")
-
+        if (folder is None) != (filename is None):
+            raise ValueError("Write both folder and filename to read an Asset from file")
+        
         # Initialization from variable
         if values is not None:
             self.data = values
@@ -99,7 +108,7 @@ class Asset(RiskMeasures, DataFiles):
 
         # Calculate missing parameters
         self.trj = TrjPar(self.data)
-        self.ret_data = self.data[:, 1:] / self.data[:, :-1] - 1
+        self.returns = self.data[:, 1:] / self.data[:, :-1] - 1
         self.ret = RetPar(self.returns)
     
     # Draws the trajectories inside the asset, together

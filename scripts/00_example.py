@@ -8,8 +8,8 @@ import mylib as SC
 
 # Main
 def main() -> None:
-    R = SC.rnd.randint(0,10)
-    print(R,"! =", SC.factorial(R))
+    
+    print("This is an example script")
 
 
 # These lines ensure the main function, as defined above, is run when the program is called

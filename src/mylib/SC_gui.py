@@ -32,16 +32,16 @@ class InteractiveTrj:
 
         # Each control lives in its own small axes: [left, bottom, width, height] in figure percentage
         # Textboxes for the yearly mean, stdev, days, trajectories
-        self.tb_mean = TextBox(self.fig.add_axes([0.15, 0.24, 0.3, 0.03]), "Mean (yearly)", initial=self.ret.means)
-        self.tb_stdev= TextBox(self.fig.add_axes([0.15, 0.19, 0.3, 0.03]), "Stdev (yearly)",initial=self.ret.stdevs)
-        self.tb_days = TextBox(self.fig.add_axes([0.15, 0.14, 0.3, 0.03]), "Days",          initial=self.trj.length)
-        self.tb_traj = TextBox(self.fig.add_axes([0.15, 0.09, 0.3, 0.03]), "Trajectories",  initial=self.trj.N_trj)
+        self.tb_mean = TextBox(self.fig.add_axes([0.15, 0.24, 0.3, 0.035]), "Mean (yearly)", initial=self.ret.means)
+        self.tb_stdev= TextBox(self.fig.add_axes([0.15, 0.19, 0.3, 0.035]), "Stdev (yearly)",initial=self.ret.stdevs)
+        self.tb_days = TextBox(self.fig.add_axes([0.15, 0.14, 0.3, 0.035]), "Days",          initial=self.trj.length)
+        self.tb_traj = TextBox(self.fig.add_axes([0.15, 0.09, 0.3, 0.035]), "Trajectories",  initial=self.trj.N_trj)
         
         # Button that changes the random numbers generation
-        self.b_seed = Button(self.fig.add_axes([0.15, 0.03, 0.3, 0.03]), "New seed")
+        self.b_seed = Button(self.fig.add_axes([0.15, 0.03, 0.3, 0.035]), "New seed")
 
         # Button to save the picture
-        self.b_save = Button(self.fig.add_axes([0.5, 0.03, 0.3, 0.03]), "Save picture")
+        self.b_save = Button(self.fig.add_axes([0.5, 0.03, 0.3, 0.035]), "Save picture")
 
         # Connect every slider to the redraw method: it runs each time the slider moves
         for tb in (self.tb_mean, self.tb_stdev, self.tb_days, self.tb_traj):
@@ -68,6 +68,7 @@ class InteractiveTrj:
         # Require the text to be numbers
         except ValueError:
             print("You must write a number in the box")
+            return
         
         # Simulate the time range and the trajectories
         t = np.arange(self.trj.length)
@@ -85,7 +86,7 @@ class InteractiveTrj:
         # Draw a grid underneath
         self.ax.grid(True, alpha=0.15)
 
-        # Ask the window to repaint itself
+        # Reprise controls
         self.fig.canvas.draw_idle()
 
 

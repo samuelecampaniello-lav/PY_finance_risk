@@ -12,8 +12,8 @@ import mylib as SC
 def main() -> None:
 
     # Assign values to variables
-    tp = SC.TrjPar(N_trj=1,  length=2*SC.DAYS_PER_YEAR)
-    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
+    tp = SC.TrjPar(N_trj=1,  length=20*SC.DAYS_PER_YEAR)
+    rp = SC.RetPar(means= 0.1, stdevs=0.05) 
     capital, confidence = 100000, 95
     filename = "Cache_for_fit"
 
@@ -30,7 +30,7 @@ def main() -> None:
     SC.delete_data("temp", filename + ".csv")
 
     # Write a vector of natural numbers (x=time)
-    time = np.arange(mkt1.trj_par.length-1)
+    time = np.arange(mkt1.trj.length-1)
 
     # Make the linear regression (y=returns, must be a vector)
     res = SC.linear_fit(time, mkt1.returns[0])

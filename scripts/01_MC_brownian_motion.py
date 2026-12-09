@@ -1,6 +1,6 @@
 """
 MONTE CARLO - BROWNIAN MOTIONS
-Simulates a given number of arithmetic and geometric brownian motion, 
+Simulates a gdifferent types of brownian motion, 
 then makes graphs of the trajectories
 
 Run from root with:  make run PROG=01_MC_brownian_motion
@@ -11,15 +11,17 @@ def main() -> None:
     
     # Assign values to variables
     tp = SC.TrjPar(N_trj=200,  length=20*SC.DAYS_PER_YEAR)
-    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
+    rp = SC.RetPar(means= 0.1, stdevs=0.05) 
 
-    # Simulate the 2 brownian motions
+    # Simulate the brownian motions
     results_abm = SC.Asset( SC.abm(tp, rp) )
     results_gbm = SC.Asset( SC.gbm(tp, rp) )
+    results_ftgbm = SC.Asset ( SC.fat_tailed_gbm(tp, rp) )
 
     # Print the results on graphs
     results_abm.trj_plot(folder=SC.ROOT/"pictures", filename="Arithmetic")
     results_gbm.trj_plot(folder=SC.ROOT/"pictures", filename="Geometric")
+    results_ftgbm.trj_plot(folder=SC.ROOT/"pictures", filename="Fat_tails")
 
 
 # These lines ensure the main function, as defined above, is run when the program is called
