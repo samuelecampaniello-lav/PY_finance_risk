@@ -10,13 +10,13 @@ import mylib as SC
 def main() -> None:
     
     # Assign values to variables
-    tp = SC.TrjPar(N_trj=1,  length=20*SC.DAYS_PER_YEAR)
+    tp = SC.TrjPar(N_trj=1,  length=200*SC.DAYS_PER_YEAR)
     rp = SC.RetPar(means= 0.1, stdevs=0.25) 
     capital, confidence = 100000, 95
     filename = "VaR_and_ES"
 
     # Simulate the asset
-    market = SC.Asset( SC.gbm(tp, rp) )
+    market = SC.Asset( SC.gbm(tp, rp, seed=10) )
 
     # Calculate historic VaR and ES
     var = market.historic_VaR(confidence, capital)[0]

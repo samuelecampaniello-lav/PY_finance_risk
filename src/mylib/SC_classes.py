@@ -10,7 +10,7 @@ from pathlib import Path
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib import pyplot as plt
-from .SC_data import read_CSV
+from .SC_data import DataFiles
 from .SC_graphs import save_plot
 from .SC_global import DAYS_PER_YEAR
 from .SC_mixin import RiskMeasures
@@ -74,33 +74,33 @@ class RetPar:
         
 
 # Class for market prices of various type
-class Asset(RiskMeasures):
+class Asset(RiskMeasures, DataFiles):
 
     def __init__ (
         self,
-        value:np.ndarray|None=None, 
+        values:np.ndarray|None=None, 
         folder:str|None=None,
         filename:str|None=None
     ):
 
         # Check for single complete initialization method
-        if (value is None) and (folder is None) and (filename is None):
+        if (values is None) and (folder is None) and (filename is None):
             raise ValueError("Pick at least one initialization for Asset")
-        if (value is not None) and ((folder is not None) or (filename is not None)):
+        if (values is not None) and ((folder is not None) or (filename is not None)):
             raise ValueError("Pick only one initialization for Asset")
 
         # Initialization from variable
-        if value is not None:
-            self.value = value
+        if values is not None:
+            self.data = values
 
         # Initialization from file
         if (folder is not None) or (filename is not None):
-            self.value = read_CSV(filename, folder)
+            self.read_CSV(folder=folder, filename=filename)
 
-        # Calculate parameters
-        self.trj_par = TrjPar(self.value)
-        self.returns = self.value[:, 1:] / self.value[:, :-1] - 1
-        self.ret_par = RetPar(self.returns)
+        # Calculate missing parameters
+        self.trj = TrjPar(self.data)
+        self.ret_data = self.data[:, 1:] / self.data[:, :-1] - 1
+        self.ret = RetPar(self.returns)
     
     # Draws the trajectories inside the asset, together
     def trj_plot(
@@ -115,7 +115,7 @@ class Asset(RiskMeasures):
             raise ValueError("You need both folder and filename, or neither")
             
         # Prepare x axis length
-        x_axis = np.linspace(0, (self.trj_par.length-1)*self.trj_par.step, self.trj_par.length)
+        x_axis = np.linspace(0, (self.trj.length-1)*self.trj.step, self.trj.length)
             
         # Prepare the figure size if not given or if given
         if ax is None:
@@ -124,10 +124,10 @@ class Asset(RiskMeasures):
             fig = ax.figure
             
         # Plot the trajectories (alpha is transparency)
-        ax.plot(x_axis, self.value.T, color="steelblue", alpha=0.2, linewidth=0.6)
+        ax.plot(x_axis, self.data.T, color="steelblue", alpha=0.2, linewidth=0.6)
             
         # Write a title on the image
-        ax.set_title(f"{self.trj_par.N_trj} trajectories of {self.trj_par.length} steps (S_0 = {self.value[0,0]})")
+        ax.set_title(f"{self.trj.N_trj} trajectories of {self.trj.length} steps (S_0 = {self.data[0,0]})")
             
         # Draw a grid underneath
         ax.grid(True, alpha=0.15)

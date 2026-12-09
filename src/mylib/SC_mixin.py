@@ -7,6 +7,10 @@ Like build-a-bear. So cool.
 import numpy as np
 import scipy as sp
 
+import pandas as pd
+from pathlib import Path
+from .SC_global import INPUT_DATA, OUTPUT_DATA, TEMP_DATA
+
 # For calculating various measures of risk for assets and portfolios
 class RiskMeasures:
 
@@ -59,5 +63,4 @@ class RiskMeasures:
     
         # Return the ES
         return capital*( self.ret_par.stdevs*phi/(1-clvl/100) -self.ret_par.means)
-
 

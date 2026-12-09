@@ -10,34 +10,33 @@ import numpy as np
 import mylib as SC
 
 def main() -> None:
+
     # Assign values to variables
-    value_0, mean_y, stdev_y, dt, days= 100.0, 0.07, 0.15, 1/SC.DAYS_PER_YEAR, 20*SC.DAYS_PER_YEAR
-    N_trajectories = 1
+    tp = SC.TrjPar(N_trj=1,  length=2*SC.DAYS_PER_YEAR)
+    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
+    capital, confidence = 100000, 95
     filename = "Cache_for_fit"
 
     # Generate the market 
-    mkt = SC.fat_tailed_gbm(value_0, mean_y, stdev_y, dt, days, N_trajectories)
+    mkt0 = SC.Asset( SC.fat_tailed_gbm(tp, rp) )
 
     # Write the data in a .csv file
-    SC.write_CSV( mkt, filename, "temp")
+    mkt0.write_CSV("temp", filename)
 
     # Read back the data itself
-    data = SC.read_CSV(filename, "temp")
+    mkt1 = SC.Asset(folder="temp", filename=filename)
 
-    # Deletes the now used temporary data file
-    SC.delete_data(filename + ".csv", "temp")
+    # Delete the now used temporary data file
+    SC.delete_data("temp", filename + ".csv")
 
-    # Write a vector of natural numbers (x=time in the fit)
-    time = np.arange(days-1)
+    # Write a vector of natural numbers (x=time)
+    time = np.arange(mkt1.trj_par.length-1)
 
-    # Calculate returns, makes it a vector (y=returns in the fit)
-    ret = SC.returns(data)[0]
-
-    # Make the linear regression
-    res = SC.linear_fit(time, ret)
+    # Make the linear regression (y=returns, must be a vector)
+    res = SC.linear_fit(time, mkt1.returns[0])
 
     # Plot the points
-    fig, ax = SC.scatter_plot(time, ret)
+    fig, ax = SC.scatter_plot(time, mkt1.returns[0])
 
     # Plot the regressed line
     SC.line_plot(res.slope, res.intercept, ax)

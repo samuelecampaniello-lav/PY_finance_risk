@@ -17,7 +17,6 @@ def main() -> None:
     app.show()
 
 
-# Run main() only when the file is launched, not when it is imported
+# These lines ensure the main function, as defined above, is run when the program is called
 if __name__ == "__main__":
-    # Start the program
     main()

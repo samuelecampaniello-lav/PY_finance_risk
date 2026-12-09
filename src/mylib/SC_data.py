@@ -10,66 +10,63 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Mixin for managing the data-file transcription
+class DataFiles:
 
-# Reads a csv from data/<folder>, puts content into a ndarray
-def read_CSV(folder: str, filename: str, **kwargs) -> np.ndarray:
+    # Reads a csv from data/<folder>, puts content into the .data
+    def read_CSV(self, folder: str, filename: str, **kwargs):
 
-    # Refuse any folder that is not input or temp
-    if folder not in ("input", "temp"):
-        raise ValueError(f"Folder must be input/temp, got {folder!r}")
+        # Refuse any folder that is not input or temp
+        if folder not in ("input", "temp"):
+            raise ValueError(f"Folder must be input/temp, got {folder!r}")
 
-    # Turn the file name into a Path object
-    obj = Path(filename)
+        # Turn the file name into a Path object
+        obj = Path(filename)
 
-    # Refuse names containing folders, only simple names
-    if obj.name != filename:
-        raise ValueError("Filename must be a plain name, without folders")
+        # Refuse names containing folders, only simple names
+        if obj.name != filename:
+            raise ValueError("Filename must be a plain name, without folders")
 
-    # Add .csv if not already there
-    if obj.suffix != ".csv":
-        obj = obj.with_name(obj.name + ".csv")
+        # Add .csv if not already there
+        if obj.suffix != ".csv":
+            obj = obj.with_name(obj.name + ".csv")
 
-    # Complete the data path
-    path = INPUT_DATA / obj if folder == "input" else TEMP_DATA / obj
+        # Complete the data path
+        path = INPUT_DATA / obj if folder == "input" else TEMP_DATA / obj
 
-    # Find the file and read it into a DataFrame
-    dframe = pd.read_csv(path, **kwargs)
+        # Find the file and read it into a DataFrame
+        dframe = pd.read_csv(path, **kwargs)
 
-    # Convert to floats and transpose (one series per row)
-    return dframe.to_numpy(dtype=float).T
+        # Convert to floats and transpose (one series per row)
+        self.data = dframe.to_numpy(dtype=float).T
 
-# Writes data (ndarray) as a .csv into data/<folder>; returns the path written
-def write_CSV(array: np.ndarray, folder: str, filename: str, **kwargs) -> Optional[Path]:
+    # Writes .data as a .csv into data/<folder>
+    def write_CSV(self, folder: str, filename: str, **kwargs):
 
-    # Refuse any folder that is not output or temp
-    if folder not in ("output", "temp"):
-        raise ValueError(f"Folder must be output/temp, got {folder!r}")
+        # Refuse any folder that is not output or temp
+        if folder not in ("output", "temp"):
+            raise ValueError(f"Folder must be output/temp, got {folder!r}")
 
-    # Turn the file name into a Path object
-    obj = Path(filename)
+        # Turn the file name into a Path object
+        obj = Path(filename)
 
-    # Refuse names containing folders, only simple names
-    if obj.name != filename:
-        raise ValueError("Filename must be a plain name, without folders")
+        # Refuse names containing folders, only simple names
+        if obj.name != filename:
+            raise ValueError("Filename must be a plain name, without folders")
 
-    # Add .csv if not already there
-    if obj.suffix != ".csv":
-        obj = obj.with_name(obj.name + ".csv")
+        # Add .csv if not already there
+        if obj.suffix != ".csv":
+            obj = obj.with_name(obj.name + ".csv")
 
-    # Complete the data path
-    path = OUTPUT_DATA / obj if folder == "output" else TEMP_DATA / obj
+        # Complete the data path
+        path = OUTPUT_DATA / obj if folder == "output" else TEMP_DATA / obj
 
-    # Create the folder if it does not exist yet
-    path.parent.mkdir(parents=True, exist_ok=True)
+        # Make it a matrix and transpose, save as DataFrame
+        dframe = pd.DataFrame(np.atleast_2d(self.data).T)
 
-    # Make it a matrix and transpose, save as DataFrame
-    dframe = pd.DataFrame(np.atleast_2d(array).T)
+        # Write it without the row numbers
+        dframe.to_csv(path, index=False, **kwargs)
 
-    # Write it without the row numbers
-    dframe.to_csv(path, index=False, **kwargs)
-
-    # Return where the file went
-    return path
 
 # Deletes a file from data/<folder>, only one file at a time
 def delete_data(folder: str, filename: str, is_missing_ok:bool|None=False) -> None:

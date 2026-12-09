@@ -7,36 +7,35 @@ The classes and other tools to manage the interactive scripts
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, TextBox
-from .SC_global import DAYS_PER_YEAR, ROOT, SEED
+from .SC_global import DAYS_PER_YEAR, S_0, ROOT, SEED
+from .SC_classes import TrjPar, RetPar, Asset
 
 # Interactive window: the sliders set the parameters of a brownian motion and the trajectories are redrawn
 class InteractiveTrj:
 
-
     # Builds the window and connects the controls; "model" is the function that simulates the motion
-    def __init__(self, model, value_0: float = 100.0, seed:int |None=SEED):
+    def __init__(self, model, s_0: float|None = S_0, seed:int |None=SEED):
 
         # Store the simulation function, must have the signature of abm / gbm
         self.model = model
-        # Starting price
-        self.value_0 = value_0
-        # Time step, in years
-        self.dt = 1/DAYS_PER_YEAR
-        # Seed of the random numbers: it changes with the button, not with a slider
+        
+        # Declare parameters
+        self.value_0 = s_0
         self.seed = seed
-        # Saved image counter
         self.saved_count = 0
+        self.trj = TrjPar(N_trj=20,  length=DAYS_PER_YEAR)
+        self.ret = RetPar(means=0.1, stdevs=0.15)
 
-        # Create the figure with the plot area, with controls at the bottom
+        # Create the figure with the plot area on top and controls at the bottom
         self.fig, self.ax = plt.subplots(figsize=(20/2.54, 12/2.54))
         self.fig.subplots_adjust(bottom=0.34)
 
         # Each control lives in its own small axes: [left, bottom, width, height] in figure percentage
         # Textboxes for the yearly mean, stdev, days, trajectories
-        self.tb_mean = TextBox(self.fig.add_axes([0.15, 0.24, 0.65, 0.03]), "Mean (yearly)", initial=0.07)
-        self.tb_stdev= TextBox(self.fig.add_axes([0.15, 0.19, 0.65, 0.03]), "Stdev (yearly)",initial=0.15)
-        self.tb_days = TextBox(self.fig.add_axes([0.15, 0.14, 0.65, 0.03]), "Days",          initial=DAYS_PER_YEAR)
-        self.tb_traj = TextBox(self.fig.add_axes([0.15, 0.09, 0.65, 0.03]), "Trajectories",  initial=20)
+        self.tb_mean = TextBox(self.fig.add_axes([0.15, 0.24, 0.3, 0.03]), "Mean (yearly)", initial=self.ret.means)
+        self.tb_stdev= TextBox(self.fig.add_axes([0.15, 0.19, 0.3, 0.03]), "Stdev (yearly)",initial=self.ret.stdevs)
+        self.tb_days = TextBox(self.fig.add_axes([0.15, 0.14, 0.3, 0.03]), "Days",          initial=self.trj.length)
+        self.tb_traj = TextBox(self.fig.add_axes([0.15, 0.09, 0.3, 0.03]), "Trajectories",  initial=self.trj.N_trj)
         
         # Button that changes the random numbers generation
         self.b_seed = Button(self.fig.add_axes([0.15, 0.03, 0.3, 0.03]), "New seed")
@@ -61,16 +60,18 @@ class InteractiveTrj:
 
         # Read all the controls (converted txt -> numbers)
         try:
-            mean, stdev = float(self.tb_mean.text), float(self.tb_stdev.text), 
-            days, n_traj = int(self.tb_days.text), int(self.tb_traj.text)
+            self.ret.means  = float(self.tb_mean.text) 
+            self.ret.stdevs = float(self.tb_stdev.text) 
+            self.trj.length = int(self.tb_days.text) 
+            self.trj.N_trj  = int(self.tb_traj.text)
         
         # Require the text to be numbers
         except ValueError:
             print("You must write a number in the box")
         
         # Simulate the time range and the trajectories
-        t = np.arange(days)
-        paths = self.model(self.value_0, mean, stdev, self.dt, days, n_traj, self.seed)
+        t = np.arange(self.trj.length)
+        paths = self.model(self.trj, self.ret, seed=self.seed)
 
         # Clear the old drawing
         self.ax.clear()
@@ -79,7 +80,7 @@ class InteractiveTrj:
         self.ax.plot(t, paths.T, color="steelblue", linewidth=0.8, alpha=0.2)
 
         # Write a title with the current parameters
-        self.ax.set_title(f"{n_traj} trajectories of {days} days (mean {mean:.2f}, stdev {stdev:.2f})")
+        self.ax.set_title(f"{self.trj.N_trj} trajectories of {self.trj.length} days (mean {self.ret.means:.2f}, stdev {self.ret.stdevs:.2f})")
 
         # Draw a grid underneath
         self.ax.grid(True, alpha=0.15)
