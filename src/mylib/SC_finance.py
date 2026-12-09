@@ -25,19 +25,20 @@ def log_returns (prices:np.ndarray) -> np.ndarray:
     # Return the whole matrix
     return results
 
-# Given M vectors of N numbers, returns the max drawdown
-def max_drawdown(prices:np.ndarray) -> np.ndarray:
-
-    # Finds the peak, axis=1 means horizontal but accepts 1-line
-    peak = np.maximum.accumulate(prices, axis=-1)
-    
-    # Returns the max drawdown
-    drawdown = (prices - peak) / peak
-    return np.min(drawdown, axis=-1) 
 
 # For calculating various measures of risk for assets and portfolios
 class RiskMeasures:
 
+    # Given M vectors of N numbers, returns the max drawdown
+    def max_drawdown(self) -> np.ndarray:
+
+        # Finds the peak, axis=1 means horizontal but accepts 1-line
+        peak = np.maximum.accumulate(self.data, axis=-1)
+        
+        # Returns the max drawdown
+        drawdown = (self.data - peak) / peak
+        return np.min(drawdown, axis=-1) 
+    
     # Calculates the VaR from historical returns
     def historic_VaR(self, clvl:float, capital:float|None=1) -> np.ndarray:
 
@@ -69,7 +70,11 @@ class RiskMeasures:
     
     # Calcualtes the VaR from return parameters
     def parametric_VaR (self, clvl:float, capital:float|None=1) -> np.ndarray:
-    
+
+        # Check if the threshold is acceptable
+        if not 0<= clvl <= 100:
+            raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
+            
         # Calculate Z value
         z = norm.ppf(clvl/100)
     
@@ -78,7 +83,11 @@ class RiskMeasures:
     
     # Calculates the ES from return parameters
     def parametric_ES (self, clvl:float, capital:float|None=1) -> np.ndarray:
-    
+
+        # Check if the threshold is acceptable
+        if not 0<= clvl <= 100:
+            raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
+        
         # Calculate Z value
         z = norm.ppf(clvl/100)
     

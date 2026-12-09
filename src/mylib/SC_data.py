@@ -5,7 +5,6 @@ Mainly reading or writing content of the data/ directory
 """
 
 from .SC_global import INPUT_DATA, OUTPUT_DATA, TEMP_DATA
-from typing import Optional
 from pathlib import Path
 import numpy as np
 import pandas as pd

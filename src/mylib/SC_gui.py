@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, TextBox
 from .SC_global import DAYS_PER_YEAR, S_0, ROOT, SEED
-from .SC_classes import TrjPar, RetPar, Asset
+from .SC_classes import TrjPar, RetPar
 
 # Interactive window: the sliders set the parameters of a brownian motion and the trajectories are redrawn
 class InteractiveTrj:
@@ -69,10 +69,15 @@ class InteractiveTrj:
         except ValueError:
             print("You must write a number in the box")
             return
+
+        # Days must be >1
+        if self.trj.N_trj <2:
+            print("Days must be at least 2")
+            return
         
         # Simulate the time range and the trajectories
         t = np.arange(self.trj.length)
-        paths = self.model(self.trj, self.ret, seed=self.seed)
+        paths = self.model(self.trj, self.ret, s_0=self.value_0, seed=self.seed)
 
         # Clear the old drawing
         self.ax.clear()

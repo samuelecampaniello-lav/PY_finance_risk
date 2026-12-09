@@ -41,13 +41,12 @@ def abm(
     tp:TrjPar, 
     rp:RetPar, 
     s_0:float|None=S_0, 
-    dt:float|None=1/DAYS_PER_YEAR, 
     seed:int|None=SEED
 ) -> np.ndarray:
     
     # Calculate the parameters for the steps
     tp_s = TrjPar(N_trj= tp.N_trj,    length= tp.length-1)
-    rp_s = RetPar(means= rp.means*dt, stdevs= rp.stdevs*np.sqrt(dt))
+    rp_s = RetPar(means= rp.means*tp_s.step, stdevs= rp.stdevs*np.sqrt(tp_s.step))
 
     # Generate M sets of N normally distributed steps
     steps = gauss_steps(tp_s, rp_s, seed=seed)
@@ -66,7 +65,6 @@ def gbm(
     tp:TrjPar, 
     rp:RetPar, 
     s_0:float|None=S_0, 
-    dt:float|None=1/DAYS_PER_YEAR, 
     seed:int|None=SEED
 ) -> np.ndarray:
     
@@ -74,7 +72,7 @@ def gbm(
     rp_a = RetPar(means= rp.means - 0.5*(rp.stdevs**2), stdevs= rp.stdevs)
     
     # Generate M arithmetic brownian motions of length N
-    log_path = abm(tp, rp_a, s_0=0, dt=dt, seed=seed)
+    log_path = abm(tp, rp_a, s_0=0, dt=tp.step, seed=seed)
     
     # Derive geometric motion by exponentiating
     data = s_0 * np.exp(log_path)
@@ -87,13 +85,12 @@ def fat_tailed_gbm(
     tp:TrjPar, 
     rp:RetPar, 
     s_0:float|None=S_0, 
-    dt:float|None=1/DAYS_PER_YEAR, 
     seed:int|None=SEED
 ) -> np.ndarray:
 
     # Calculate the parameters for the steps
     tp_s = TrjPar(N_trj= tp.N_trj,    length= tp.length-1)
-    rp_s = RetPar(means= rp.means*dt, stdevs= rp.stdevs*np.sqrt(dt))
+    rp_s = RetPar(means= rp.means*tp_s.step, stdevs= rp.stdevs*np.sqrt(tp_s.step))
     
     # Generate M sets of N-1 t-student distributed returns
     ret = fat_tailed_steps(tp_s, rp_s, seed)
