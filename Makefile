@@ -13,7 +13,7 @@ install:
 test:
 	pytest
 
-# runs example.py unless specified by PROG=*
+# runs 00_example.py unless specified by PROG=*
 run:
 	python scripts/$(PROG).py
 

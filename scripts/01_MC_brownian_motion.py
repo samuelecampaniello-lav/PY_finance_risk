@@ -11,12 +11,12 @@ def main() -> None:
     
     # Assign values to variables
     tp = SC.TrjPar(N_trj=200,  length=20*SC.DAYS_PER_YEAR)
-    rp = SC.RetPar(means= 0.1, stdevs=0.05) 
+    gp = SC.GaussPar(means= 0.1, stdevs=0.05) 
 
     # Simulate the brownian motions
-    results_abm = SC.Asset( SC.abm(tp, rp) )
-    results_gbm = SC.Asset( SC.gbm(tp, rp) )
-    results_ftgbm = SC.Asset ( SC.fat_tailed_gbm(tp, rp) )
+    results_abm   = SC.Portfolio.from_generator(tp, "abm", gp)
+    results_gbm   = SC.Portfolio.from_generator(tp, "gbm", gp )
+    results_ftgbm = SC.Portfolio.from_generator(tp, "fat_tailed_gbm", gp )
 
     # Print the results on graphs
     results_abm.trj_plot(folder=SC.ROOT/"pictures", filename="Arithmetic")

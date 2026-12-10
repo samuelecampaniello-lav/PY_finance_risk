@@ -11,12 +11,12 @@ def main() -> None:
     
     # Assign values to variables
     tp = SC.TrjPar(N_trj=1,  length=200*SC.DAYS_PER_YEAR)
-    rp = SC.RetPar(means= 0.1, stdevs=0.25) 
+    gp = SC.GaussPar(means= 0.1, stdevs=0.25) 
     capital, confidence = 100000, 95
     filename = "VaR_and_ES"
 
     # Simulate the asset
-    market = SC.Asset( SC.gbm(tp, rp, seed=10) )
+    market = SC.Portfolio.from_generator(tp, "gbm", gp)
 
     # Calculate historic VaR and ES
     var = market.historic_VaR(confidence, capital)[0]
@@ -35,7 +35,7 @@ def main() -> None:
     ax1.legend()
     
     # Set the title
-    ax1.set_title('Return distribution with VaR and ES')
+    ax1.set_title("Return distribution with VaR and ES")
 
     # Save and close the plot
     SC.save_plot(fig1, SC.ROOT / "pictures", filename)

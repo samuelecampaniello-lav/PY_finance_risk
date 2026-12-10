@@ -13,18 +13,17 @@ def main() -> None:
 
     # Assign values to variables
     tp = SC.TrjPar(N_trj=1,  length=20*SC.DAYS_PER_YEAR)
-    rp = SC.RetPar(means= 0.1, stdevs=0.05) 
-    capital, confidence = 100000, 95
+    gp = SC.GaussPar(means= 0.1, stdevs=0.05) 
     filename = "Cache_for_fit"
 
     # Generate the market 
-    mkt0 = SC.Asset( SC.fat_tailed_gbm(tp, rp) )
+    mkt0 = SC.Portfolio.from_generator( tp, "fat_tailed_gbm", gp)
 
     # Write the data in a .csv file
     mkt0.write_CSV("temp", filename)
 
     # Read back the data itself
-    mkt1 = SC.Asset(folder="temp", filename=filename)
+    mkt1 = SC.Portfolio.from_file(folder="temp", filename=filename)
 
     # Delete the now used temporary data file
     SC.delete_data("temp", filename + ".csv")

@@ -14,6 +14,9 @@ DAYS_PER_YEAR = 252
 T_STUDENT_DOF = 5
 SEED = 273
 
+# Lists
+GENERATORS = {"abm", "gbm", "fat_tailed_gbm"}
+
 # Useful paths to directories
 ROOT = Path(__file__).resolve().parents[2]
 INPUT_DATA = ROOT / "data" / "input"

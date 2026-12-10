@@ -8,29 +8,54 @@ import numpy as np
 import scipy as sp
 from .SC_global import LinearFit
 
-# Given M sets of N numbers, returns the means
-def means (data:np.ndarray) -> np.ndarray:
+class TimeSeries:
 
-    # axis=1 means horizontal but accepts 1-line
-    return np.mean(data, axis=-1)
+    # Given M series of N numbers, returns the M means
+    def means (self) -> np.ndarray:
 
-# Given M sets of N numbers, returns the standard deviations
-def stdevs (data:np.ndarray) -> np.ndarray:
+        # axis=1 means horizontal but accepts 1-line
+        return np.mean(self.data, axis=-1, keepdims=True)
+
+    # Given M sets of N numbers, returns the M standard deviations
+    def stdvs (self) -> np.ndarray:
+        
+        # ddof=1 makes unbiased
+        return np.std(self.data, axis=-1, ddof=1, keepdims=True)
     
-    # axis=1 means horizontal but accepts 1-line, ddof=1 makes unbiased
-    return np.std(data, axis=-1, ddof=1)
+    # Given M sets of N numbers, returns the skewness
+    def skews(self) -> np.ndarray:
 
-# Given N measurements of M variables, returns the cov matrix
-def cov_matrix (data:np.ndarray) -> np.ndarray:
+        # Bias removed
+        return sp.stats.skew(self.data, axis=-1, bias=False, keepdims=True)
 
-    # ddof=1 makes unbiased
-    return np.cov(data, ddof=1)
+    # Given M sets of N numbers, returns the excess kurtosis
+    def kurts(self) -> np.ndarray:
 
-# Given M vectors of N numbers, returns the given quantiles
-def qtiles (data:np.ndarray, value:float) -> np.ndarray:
-    
-    # axis=1 means horizontal but accepts 1-line    
-    return np.quantile(data, value, axis=-1)
+        # Fisher = excess kurtosis
+        return sp.stats.kurtosis(self.data, axis=-1, fisher=True, bias=False, keepdims=True)
+
+    # Given M vectors of N numbers, returns the given quantiles
+    def qtils (self, value:float) -> np.ndarray:
+
+        # Check if the threshold is acceptable
+        if not 0<= value <= 100:
+            raise ValueError(f"Quantile must be between 0 and 1, got {value}")
+                
+        # axis=1 means horizontal but accepts 1-line    
+        return np.quantile(self.data, value, axis=-1, keepdims=True)
+
+    # Given M vectors of N numbers, calculates all simple returns
+    def rtrns (self) -> np.ndarray:
+        
+        # Remember: P(t+1) = exp(r)*P(t) -> N-1 returns
+        return self.data[:, 1:] / self.data[:, :-1] - 1
+
+    # Given M vectors of N numbers, calculates all log returns
+    def log_rtrns (self) -> np.ndarray:
+        
+        # Remember: P(t+1) = exp(r)*P(t) -> N-1 log returns
+        return np.log(self.data[:, 1:] / self.data[:, :-1])
+
 
 # Given the vectors for x and y, makes a LS regression
 def linear_fit(x: np.ndarray, y: np.ndarray) -> LinearFit:

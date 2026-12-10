@@ -13,7 +13,8 @@ import pandas as pd
 class DataFiles:
 
     # Reads a csv from data/<folder>, puts content into the .data
-    def read_CSV(self, folder: str, filename: str, **kwargs):
+    @staticmethod
+    def read_CSV(folder: str, filename: str, **kwargs) -> np.ndarray:
 
         # Refuse any folder that is not input or temp
         if folder not in ("input", "temp"):
@@ -37,7 +38,7 @@ class DataFiles:
         dframe = pd.read_csv(path, **kwargs)
 
         # Convert to floats and transpose (one series per row)
-        self.data = dframe.to_numpy(dtype=float).T
+        return dframe.to_numpy(dtype=float).T
 
     # Writes .data as a .csv into data/<folder>
     def write_CSV(self, folder: str, filename: str, **kwargs):
@@ -82,7 +83,7 @@ def delete_data(folder: str, filename: str, is_missing_ok:bool|None=False) -> No
 
     # Refuse names containing folders, only simple names
     if obj.name != filename:
-        raise ValueError("Filename must be a plain name, without folders")
+        raise ValueError(f"Filename must be a plain name, without folders")
 
     # Stop if the suffix is missing (flexible for various file types)
     if not obj.suffix:

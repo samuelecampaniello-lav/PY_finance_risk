@@ -12,31 +12,19 @@ from matplotlib.figure import Figure
 from matplotlib import pyplot as plt
 from .SC_data import DataFiles
 from .SC_graphs import save_plot
-from .SC_global import DAYS_PER_YEAR
+from .SC_global import DAYS_PER_YEAR, S_0, SEED, GENERATORS
 from .SC_finance import RiskMeasures
+from .SC_math import TimeSeries
+from .SC_random import MarketGeneration
 
 # Class for parameters of trajectories-like data
-class TrjPar:
+class TrjPar():
 
-    def __init__(
-        self, 
-        data:np.ndarray|None=None, 
-        N_trj:int|None=None,
-        length:int|None=None,
-        dt_y:float|None = 1/DAYS_PER_YEAR
-    ):
+    def __init__(self, N_trj:int, length:int, dt_y:float|None = 1/DAYS_PER_YEAR ):
 
-        # Check for single complete initialization method
-        if (data is None) and ((N_trj is None) or (length is None)):
-            raise ValueError("Pick at least one initialization for TrjPar")
-        if (data is not None) and ((N_trj is not None) or (length is not None)):
-            raise ValueError("Pick only one initialization for TrjPar")
-        if (N_trj is None) != (length is None):
+        # Check for complete initialization
+        if (N_trj is None) or (length is None):
             raise ValueError("Write all info in initialization for TrjPar")
-        
-        # Parameters given data
-        if data is not None:
-            self.N_trj, self.length = data.shape
 
         # Parameters given explicitly
         if (N_trj is not None) and (length is not None):
@@ -45,72 +33,96 @@ class TrjPar:
         # Set the step manually
         self.step = dt_y
 
-# Class for parameters of returns-like data
-class RetPar:
+# Class for parameters of gaussian-like returns
+class GaussPar():
 
-    def __init__(
-        self, 
-        data:np.ndarray|None=None,
-        means:np.ndarray|None=None,
-        stdevs:np.ndarray|None=None
-    ):
+    def __init__(self, means:np.ndarray, stdevs:np.ndarray ):
 
-        # Check for single complete initialization method
-        if (data is None) and (means is None) and (stdevs is None):
-            raise ValueError("Pick at least one initialization for RetPar")
-        if (data is not None) and ((means is not None) or (stdevs is not None)):
-            raise ValueError("Pick only one initialization for RetPar")
+        # Check for complete initialization
         if (means is None) != (stdevs is None):
             raise ValueError("Write all info in initialization for RetPar")
-        
-        # Parameters given data
-        if data is not None:
-            # axis -1 horizontal, ddof 1 unbiased, keepdims returns (M,1)
-            self.means = np.mean(data, axis=-1, keepdims=True)
-            self.stdevs= np.std (data, axis=-1, ddof=1, keepdims=True)
 
         # Parameters given explicitly
         if (means is not None) and (stdevs is not None):
-            
-            # Makes a column vector (M,1) with the data if float
-            if np.ndim(means)  == 1: 
-                means  = np.asarray(means,  dtype=float)[:, None]
-            if np.ndim(stdevs) == 1: 
-                stdevs = np.asarray(stdevs, dtype=float)[:, None]
-            self.means, self.stdevs = means, stdevs
-        
+            means  = np.asarray(means,  dtype=float)
+            stdevs = np.asarray(stdevs, dtype=float)
+
+        # Impose correct parameter geometry
+        if   means.ndim  == 0: means  = means.reshape(1, 1)
+        elif means.ndim  == 1: means  = means[:, None]
+
+        if   stdevs.ndim == 0: stdevs = stdevs.reshape(1, 1)
+        elif stdevs.ndim == 1: stdevs = stdevs[:, None]
+
+        # Return error when incompatible geometries
+        if means.shape != stdevs.shape or means.ndim != 2 or means.shape[1] != 1:
+            raise ValueError("means and stdevs must have shape (M, 1)")
+
+        # Store the parameters
+        self.means = means
+        self.stdevs = stdevs
+
+
+class Returns(TimeSeries):
+
+    # Initialization from prices
+    def __init__ (self, prices:np.ndarray):
+        self.data = np.mean(prices, axis=-1, keepdims=True)
 
 # Class for market prices of various type
-class Asset(RiskMeasures, DataFiles):
+class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures):
 
-    def __init__ (
-        self,
-        values:np.ndarray|None=None, 
-        folder:str|None=None,
-        filename:str|None=None
-    ):
-
-        # Check for single complete initialization method
-        if (values is None) and (folder is None) and (filename is None):
-            raise ValueError("Pick at least one initialization for Asset")
-        if (values is not None) and ((folder is not None) or (filename is not None)):
-            raise ValueError("Pick only one initialization for Asset")
-        if (folder is None) != (filename is None):
-            raise ValueError("Write both folder and filename to read an Asset from file")
+    # Standard initialization, from historical data
+    def __init__ (self, data:np.ndarray, 
+        dt:float|None=1/DAYS_PER_YEAR):
         
-        # Initialization from variable
-        if values is not None:
-            self.data = values
-
-        # Initialization from file
-        if (folder is not None) or (filename is not None):
-            self.read_CSV(folder=folder, filename=filename)
+        # Check for data
+        if data is None:
+            raise ValueError("Missing data in initializing Assets")
 
         # Calculate missing parameters
-        self.trj = TrjPar(self.data)
-        self.returns = self.data[:, 1:] / self.data[:, :-1] - 1
-        self.ret = RetPar(self.returns)
-    
+        self.data = data
+        self.trj = TrjPar(data.shape[0], data.shape[1], dt_y=dt)
+        self.returns = Returns(self.data)
+
+    # Initialization from data file
+    @classmethod
+    def from_file(cls, folder:str, filename:str, 
+        dt:float|None=1/DAYS_PER_YEAR
+    ) -> Portfolio:
+
+        # Read from .csv file
+        data = cls.read_CSV(folder, filename)
+        
+        return cls(data, dt=dt)
+
+    # Initialization from generator given parameters
+    @classmethod
+    def from_generator(cls, tp:TrjPar, generator:str, parameters, 
+        s_0:float|None=S_0, 
+        seed:int|None=SEED  
+    ) -> Portfolio:
+
+        # Check if the generator is in the list
+        if generator not in GENERATORS:
+            raise ValueError(f"Unknown generator called '{generator}'")
+
+        else: 
+            # Trasform the str into the method
+            mktgen = getattr(cls, generator, None)
+            if not callable:
+                raise ValueError(f"Generator '{generator}' not found")    
+
+            # Return the Portfolio
+            return cls(mktgen(tp, parameters, s_0, seed))
+
+
+    # Given N measurements of M assets, returns the MxM cov matrix
+    def cov_matrix (self) -> np.ndarray:
+
+        # ddof=1 makes unbiased
+        return np.cov(self.data, ddof=1)
+
     # Draws the trajectories inside the asset, together
     def trj_plot(
         self, 
