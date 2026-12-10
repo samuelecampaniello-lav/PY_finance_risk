@@ -6,8 +6,10 @@ Remember to choose the seeds accordingly, to allow reproducibility of results.
 """
 
 import numpy as np
-from .SC_global import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED
-from .SC_classes import TrjPar, GaussPar, Returns
+from .SC_global import S_0, T_STUDENT_DOF, SEED
+from .SC_fin_par import TrjPar, GaussPar, Returns
+from .SC_finance import Portfolio
+
 
 # Simulates M sets of N normally distributed steps
 def gauss_steps(tp:TrjPar, gp:GaussPar, seed:int| None=SEED) -> np.ndarray:
@@ -40,13 +42,13 @@ def fat_tailed_steps(tp:TrjPar, gp:GaussPar, seed:int| None=SEED) -> np.ndarray:
 class MarketGeneration:
 
     # Simulates M arithmetic brownian motions, with N points (N-1 steps) of length dt
+    @staticmethod
     def abm(
-        self,
         tp:TrjPar,
         gp:GaussPar,
         s_0:float|None=S_0, 
         seed:int|None=SEED
-    ):
+    )-> Portfolio:
         
         # Calculate the parameters for the steps
         tp_s = TrjPar(N_trj= tp.N_trj, length= tp.length-1, dt_y= tp.step)
@@ -62,31 +64,27 @@ class MarketGeneration:
         motion = s_0 + np.cumsum(steps, axis=-1)
 
         # Store overall motions
-        self.data = np.hstack((start, motion))
+        return Portfolio(np.hstack((start, motion)))
 
-        # Calculate returns
-        self.returns= Returns(self.data)
 
     # Simulates M geometric brownian motions, with N points (N-1 steps) of length dt
+    @staticmethod
     def gbm(
-        self,
         tp:TrjPar,
         gp:GaussPar, 
         s_0:float|None=S_0, 
         seed:int|None=SEED
-    ):
+    )-> Portfolio:
         
         # Calculate the parameters for the abm
         gp_a = GaussPar(means= gp.means - 0.5*(gp.stdevs**2), stdevs= gp.stdevs)
         
         # Generate M arithmetic brownian motions of length N
-        log_path = self.abm(tp, gp_a, s_0=0, dt=tp.step, seed=seed)
+        log_path = abm(tp, gp_a, s_0=0, dt=tp.step, seed=seed)
         
         # Derive geometric motion by exponentiating
-        self.data = s_0 * np.exp(log_path)
+        return Portfolio(s_0 * np.exp(log_path))
 
-        # Calculate returns
-        self.returns= Returns(self.data)
 
     # Simulates M t-student geometric brownian motions, with N points (N-1 steps) of length dt
     def fat_tailed_gbm(

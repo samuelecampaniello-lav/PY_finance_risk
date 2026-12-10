@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, TextBox
 from .SC_global import DAYS_PER_YEAR, S_0, ROOT, SEED
-from .SC_classes import TrjPar, RetPar
+from .SC_fin_par import TrjPar, GaussPar
 
 # Interactive window: the sliders set the parameters of a brownian motion and the trajectories are redrawn
 class InteractiveTrj:
@@ -24,7 +24,7 @@ class InteractiveTrj:
         self.seed = seed
         self.saved_count = 0
         self.trj = TrjPar(N_trj=20,  length=DAYS_PER_YEAR)
-        self.ret = RetPar(means=0.1, stdevs=0.15)
+        self.ret = GaussPar(means=0.1, stdevs=0.15)
 
         # Create the figure with the plot area on top and controls at the bottom
         self.fig, self.ax = plt.subplots(figsize=(20/2.54, 12/2.54))

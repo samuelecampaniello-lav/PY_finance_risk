@@ -7,6 +7,12 @@ The substance of the whole project hopefully
 import numpy as np
 from scipy.stats import norm
 
+from .SC_math import TimeSeries
+from .SC_random import MarketGeneration
+from .SC_data import DataFiles
+from .SC_global import DAYS_PER_YEAR, S_0, SEED, GENERATORS
+from .SC_fin_par import TrjPar, Returns
+from .SC_graph import DrawGraph
 
 # For calculating various measures of risk for assets and portfolios
 class RiskMeasures:
@@ -78,5 +84,60 @@ class RiskMeasures:
     
         # Return the ES
         return capital*( self.returns.stdevs*phi/(1-clvl/100) -self.returns.means)
+
+
+# Class for market prices of various type
+class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph):
+
+    # Standard initialization, from historical data
+    def __init__ (self, data:np.ndarray, 
+        dt:float|None=1/DAYS_PER_YEAR):
+        
+        # Check for data
+        if data is None:
+            raise ValueError("Missing data in initializing Assets")
+
+        # Calculate missing parameters
+        self.data = data
+        self.trj = TrjPar(data.shape[0], data.shape[1], dt_y=dt)
+        self.returns = Returns(self.data)
+
+    # Initialization from data file
+    @classmethod
+    def from_file(cls, folder:str, filename:str, 
+        dt:float|None=1/DAYS_PER_YEAR
+    ) -> Portfolio:
+
+        # Read from .csv file
+        data = cls.read_CSV(folder, filename)
+        
+        return cls(data, dt=dt)
+
+    # Initialization from generator given parameters
+    @classmethod
+    def from_generator(cls, tp:TrjPar, generator:str, parameters, 
+        s_0:float|None=S_0, 
+        seed:int|None=SEED  
+    ) -> Portfolio:
+
+        # Check if the generator is in the list
+        if generator not in GENERATORS:
+            raise ValueError(f"Unknown generator called '{generator}'")
+
+        else: 
+            # Trasform the str into the method
+            mktgen = getattr(cls, generator, None)
+            if mktgen is not callable:
+                raise ValueError(f"Generator '{generator}' not found")    
+
+            # Return the Portfolio
+            return cls(mktgen(tp=tp, par=parameters, s_0=s_0, seed=seed))
+
+
+    # Given N measurements of M assets, returns the MxM cov matrix
+    def cov_matrix (self) -> np.ndarray:
+
+        # ddof=1 makes unbiased
+        return np.cov(self.data, ddof=1)
 
 

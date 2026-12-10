@@ -14,9 +14,9 @@ def main() -> None:
     gp = SC.GaussPar(means= 0.1, stdevs=0.05) 
 
     # Simulate the brownian motions
-    results_abm   = SC.Portfolio.from_generator(tp, "abm", gp)
-    results_gbm   = SC.Portfolio.from_generator(tp, "gbm", gp )
-    results_ftgbm = SC.Portfolio.from_generator(tp, "fat_tailed_gbm", gp )
+    results_abm   = SC.Portfolio.from_generator(tp, "abm", parameters=gp)
+    results_gbm   = SC.Portfolio.from_generator(tp, "gbm", parameters=gp )
+    results_ftgbm = SC.Portfolio.from_generator(tp, "fat_tailed_gbm", parameters=gp )
 
     # Print the results on graphs
     results_abm.trj_plot(folder=SC.ROOT/"pictures", filename="Arithmetic")

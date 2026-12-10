@@ -6,7 +6,7 @@ More specifically, needed math I made myself that didn't fit anywhere else
 
 import numpy as np
 import scipy as sp
-from .SC_global import LinearFit
+from .SC_graph import LinearFit
 
 class TimeSeries:
 
@@ -81,10 +81,11 @@ def linear_fit(x: np.ndarray, y: np.ndarray) -> LinearFit:
         raise ValueError("x is constant: the slope cannot be estimated")
 
     # Calculate the avg
-    m_x, m_y = means(x), means(y)
+    m_x = np.mean(x, axis=-1, keepdims=True)
+    m_y = np.mean(y, axis=-1, keepdims=True)
     
     # Calculate covariance (matrix 2x2)
-    ss = (N-1)*cov_matrix(np.vstack([x,y]))
+    ss = (N-1)* np.cov(np.vstack([x,y]), ddof=1)
 
     # Estimate parameters
     beta = ss[0][1]/ss[0][0]
