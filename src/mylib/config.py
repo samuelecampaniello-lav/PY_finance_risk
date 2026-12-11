@@ -2,9 +2,9 @@
 GLOBAL PARAMETERS
 
 Some variables used throughout my codes.
-Keep this file directly inside mylib/: ROOT is found counting folders from here.
+Keep this file directly inside mylib/: 
+ROOT is found counting folders from here.
 """
-
 from pathlib import Path
 
 # Reoccurring parameters

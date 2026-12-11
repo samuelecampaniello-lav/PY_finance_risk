@@ -11,7 +11,7 @@ def main() -> None:
     
     # Assign values to variables
     tp = SC.TrjPar(N_trj=200,  length=20*SC.DAYS_PER_YEAR)
-    gp = SC.GaussPar(means= 0.1, stdevs=0.05) 
+    gp = SC.GaussPar(means= 0.1, stdevs=0.15) 
 
     # Simulate the brownian motions
     results_abm   = SC.Portfolio.from_generator(tp, "abm", parameters=gp)

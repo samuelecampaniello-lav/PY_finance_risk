@@ -1,31 +1,33 @@
 """
 GRAPHIC USER INTERFACE
 
-The classes and other tools to manage the interactive scripts
+The classes and other tools to manage the interactive scripts.
+Probably will remain at the "top" of the import hierarchy.
 """
+import numpy              as     np
+import matplotlib.pyplot  as     plt
+from   matplotlib.widgets import Button, TextBox
+from   mylib.config       import DAYS_PER_YEAR, S_0, ROOT, SEED
+from   mylib.params       import TrjPar, GaussPar
 
-import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.widgets import Button, TextBox
-from mylib.config import DAYS_PER_YEAR, S_0, ROOT, SEED
-from mylib.params import TrjPar, GaussPar
 
 # Interactive window: the sliders set the parameters of a brownian motion and the trajectories are redrawn
 class InteractiveTrj:
 
-    # Builds the window and connects the controls; "model" is the function that simulates the motion
-    # (e.g. Portfolio.gbm): it must have the signature of Portfolio.abm / gbm and return a Portfolio
+    # Builds the window and connects the controls 
+    # "model" is the function that simulates the motion: 
+    # it must have the signature of Portfolio.abm and return a Portfolio
     def __init__(self, model, s_0: float|None = S_0, seed:int |None=SEED):
 
-        # Store the simulation function
+        # Store the generating function
         self.model = model
         
-        # Declare parameters
-        self.value_0 = s_0
-        self.seed = seed
+        # Declare parameters with an initial value
+        self.value_0     = s_0
+        self.seed        = seed
         self.saved_count = 0
-        self.trj = TrjPar(N_trj=20,  length=DAYS_PER_YEAR)
-        self.ret = GaussPar(means=0.1, stdevs=0.15)
+        self.trj         = TrjPar  (N_trj=20,  length=DAYS_PER_YEAR)
+        self.ret         = GaussPar(means=0.1, stdevs=0.15)
 
         # Create the figure with the plot area on top and controls at the bottom
         self.fig, self.ax = plt.subplots(figsize=(20/2.54, 12/2.54))
@@ -44,25 +46,24 @@ class InteractiveTrj:
         # Button to save the picture
         self.b_save = Button(self.fig.add_axes([0.5, 0.03, 0.3, 0.035]), "Save picture")
 
-        # Connect every textbox to the redraw method: it runs each time the text is submitted
+        # Connect every textbox to the redraw method, so that it runs each time the text is submitted
         for tb in (self.tb_mean, self.tb_stdev, self.tb_days, self.tb_traj):
             tb.on_submit(self.redraw)
         
-        # Connect the buttons to their method
+        # Connect the buttons to their respective method
         self.b_seed.on_clicked(self.new_seed)
         self.b_save.on_clicked(self.save_pic)
 
         # Draw the first picture to conclude initialization
         self.redraw()
 
-
     # Redraws the plot with the current values of the controls
-    def redraw(self, _=None) -> None:
+    def redraw(self, _=None):
 
-        # Read all the controls (converted txt -> numbers)
+        # Read all the controls (convert txt -> numbers)
         try:
             ret = GaussPar(means=float(self.tb_mean.text), stdevs=float(self.tb_stdev.text))
-            trj = TrjPar(N_trj=int(self.tb_traj.text), length=int(self.tb_days.text))
+            trj = TrjPar  (N_trj=int(self.tb_traj.text),   length=int(self.tb_days.text))
         
         # Require the text to be numbers
         except ValueError:
@@ -74,10 +75,10 @@ class InteractiveTrj:
             print("Days must be at least 2")
             return
         
-        # The values are fine: keep them
+        # The values are fine: store them
         self.ret, self.trj = ret, trj
 
-        # Simulate the time range and the trajectories
+        # Lay the time range and simulate the trajectories
         t = np.arange(self.trj.length)
         paths = self.model(self.trj, self.ret, s_0=self.value_0, seed=self.seed).data
 
@@ -96,8 +97,7 @@ class InteractiveTrj:
         # Reprise controls
         self.fig.canvas.draw_idle()
 
-
-    # Changes the seed and redraws (the button passes the click event, which is not needed)
+    # Changes the seed and redraws (button passes the click event, not needed)
     def new_seed(self, _) -> None:
 
         # Next seed
@@ -106,8 +106,7 @@ class InteractiveTrj:
         # Redraw with the new random numbers
         self.redraw()
 
-
-    # Saves the shown picture
+    # Saves the shown picture (button passes the click event, not needed)
     def save_pic(self, _) -> None:
 
         # Increase the counter
@@ -133,9 +132,8 @@ class InteractiveTrj:
         # Reprise controls
         self.fig.canvas.draw_idle()
 
-
-    # Shows the window and waits for the user (returns when the window is closed)
+    # Starts the event loop and returns when the window is closed
     def show(self) -> None:
 
-        # Start the event loop
+        # Shows the window and waits for the user 
         plt.show()

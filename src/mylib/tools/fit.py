@@ -1,16 +1,17 @@
 """
-REGRESSIONS
+REGRESSIONS AND FITS
 
-Pure math on vectors, independent of Portfolio
+For extrapolating the parameters describing behaviors.
+Must contain pure math on vector data, 
+independent of Portfolio class.
 """
+import numpy        as     np
+from   scipy        import stats
+from   mylib.params import LinearFit
 
-import numpy as np
-from scipy import stats
-from mylib.params import LinearFit
 
-
-# Given the vectors for x and y, makes a LS regression
-def linear_fit(x: np.ndarray, y: np.ndarray) -> LinearFit:
+# Given the vectors for x and y, makes a LS linear regression (WIP)
+def linear_fit(x:np.ndarray, y:np.ndarray) -> LinearFit:
 
     # Convert x, y to float arrays for simplicity
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
@@ -32,21 +33,21 @@ def linear_fit(x: np.ndarray, y: np.ndarray) -> LinearFit:
     if np.ptp(x) == 0:
         raise ValueError("x is constant: the slope cannot be estimated")
 
-    # Calculate the avg (plain numbers: x and y are 1D)
+    # Calculate the avg (x and y are 1D -> float)
     m_x = np.mean(x)
     m_y = np.mean(y)
     
-    # Calculate covariance (matrix 2x2)
+    # Calculate covariance (2x2 matrix)
     ss = (N-1)* np.cov(np.vstack([x,y]), ddof=1)
 
-    # Estimate parameters
+    # Estimate linear parameters
     beta = ss[0][1]/ss[0][0]
     alpha = m_y - beta*m_x
 
-    # Calculate square residuals
+    # Calculate sum of square residuals
     rss = np.sum( (y -alpha-beta*x)**2 )
 
-    # Calculate the errors on parameters estimates
+    # Calculate the stdevs of parameters estimates
     sigma_beta  = np.sqrt( rss/(ss[0][0] * (N-2)) )
     sigma_alpha = np.sqrt( rss/(N-2)*(1/N + m_x**2/(ss[0][0])) )
 

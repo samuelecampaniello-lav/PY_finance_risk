@@ -10,7 +10,7 @@ import mylib as SC
 def main() -> None:
     
     # Assign values to variables
-    tp = SC.TrjPar(N_trj=1,  length=200*SC.DAYS_PER_YEAR)
+    tp = SC.TrjPar(N_trj=1,  length=2000*SC.DAYS_PER_YEAR)
     gp = SC.GaussPar(means= 0.1, stdevs=0.25) 
     capital, confidence = 100000, 95
     filename = "VaR_and_ES"
@@ -19,11 +19,11 @@ def main() -> None:
     market = SC.Portfolio.from_generator(tp, "gbm", gp)
 
     # Calculate historic VaR and ES
-    var = market.historic_VaR(confidence, capital)[0]
-    es  = market.historic_ES (confidence, capital)[0]
+    var = market.historic_VaR(confidence, capital)[0,0]
+    es  = market.historic_ES (confidence, capital)[0,0]
 
     # Plot the histograms
-    fig1, ax1 = SC.hist_plot(capital*market.returns)
+    fig1, ax1 = SC.hist_plot(capital*market.returns.data)
 
     # Vertical line for VaR
     ax1.axvline(-var, color='red', linestyle='-', linewidth=2, label=f'VaR {confidence}%: {var:.3f}')

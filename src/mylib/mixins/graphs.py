@@ -1,21 +1,23 @@
 """
-PORTFOLIO GRAPHS
+PLOTS AND GRAPHS
 
-Mixin for drawing the Portfolio itself.
-REQUIRES: self.data, self.trj (TrjPar)
+Mixins for drawing various expected graphs from a class.
+Complementary plotting options are in tools/plots.py.
 """
-from typing import Tuple, Optional
-from pathlib import Path
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-import matplotlib.pyplot as plt
-import numpy as np
-from mylib.tools.plots import save_plot
+import numpy             as     np
+import matplotlib.pyplot as     plt
+from   typing            import Tuple, Optional
+from   pathlib           import Path
+from   matplotlib.axes   import Axes
+from   matplotlib.figure import Figure
+from   mylib.tools.plots import save_plot
 
 
+# Mixin for drawing Portfolio related graphs from data.
+# REQUIRES: self.data, self.trj (TrjPar)
 class DrawGraph:
 
-    # Draws the trajectories inside the asset, together
+    # Draws the trajectories of the assets, together
     def trj_plot(
         self, 
         ax:Axes | None=None, 
@@ -30,7 +32,7 @@ class DrawGraph:
         # Prepare x axis length
         x_axis = np.linspace(0, (self.trj.length-1)*self.trj.step, self.trj.length)
             
-        # Prepare the figure size if not given or if given
+        # Prepare the figure size if not given / if given
         if ax is None:
             fig, ax = plt.subplots(figsize=(20/2.54, 12/2.54))
         else:
@@ -52,3 +54,4 @@ class DrawGraph:
         
         # Otherwise, return Figure and Axes as they are
         return fig, ax
+

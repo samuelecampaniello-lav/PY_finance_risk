@@ -1,19 +1,19 @@
 """
-RISK MEASURES
+RISK MANAGEMENT
 
-Mixin for calculating various measures of risk for assets and portfolios.
-REQUIRES: self.data, self.trj (TrjPar), self.returns (Returns)
+The heart of the whole PY_finance_risk project.
+Mixins for calculating various risk management metrics.
 """
+import numpy       as     np
+from   scipy.stats import norm
 
-import numpy as np
-from scipy.stats import norm
-
-
+# Mixin for quantifying the risk of a Portfolio
+# REQUIRES: self.data, self.trj (TrjPar), self.returns (Returns)
 class RiskMeasures:
 
     # Checks that the confidence level is a percentage
     @staticmethod
-    def _check_clvl(clvl:float) -> None:
+    def check_clvl(clvl:float):
 
         if not 0<= clvl <= 100:
             raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
@@ -29,10 +29,10 @@ class RiskMeasures:
         return np.min(drawdown, axis=-1, keepdims=True) 
     
     # Calculates the VaR from historical returns
-    def historic_VaR(self, clvl:float, capital:float|None=1) -> np.ndarray:
+    def historic_VaR   (self, clvl:float, capital:float|None=1) -> np.ndarray:
 
         # Check if the threshold is acceptable
-        self._check_clvl(clvl)
+        self.check_clvl(clvl)
     
         # Select the quantile (uses safety margin percentages)
         loss= -np.quantile(self.returns.data, 1-clvl/100, axis=-1, keepdims=True)
@@ -41,10 +41,10 @@ class RiskMeasures:
         return loss*capital
     
     # Calculates the ES from historical returns
-    def historic_ES (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    def historic_ES    (self, clvl:float, capital:float|None=1) -> np.ndarray:
         
         # Check if the threshold is acceptable
-        self._check_clvl(clvl)
+        self.check_clvl(clvl)
     
         # Order the returns horizontally
         ordered = np.sort(self.returns.data, axis=-1)
@@ -55,7 +55,7 @@ class RiskMeasures:
         # Return the expected shortfall
         return -ordered[..., :n].mean(axis=-1, keepdims=True)*capital
     
-    # Calculates the VaR from return parameters
+    # Calculates the VaR from gaussian return parameters
     def parametric_VaR (self, clvl:float, capital:float|None=1) -> np.ndarray:
 
         # Check if the threshold is acceptable
@@ -67,8 +67,8 @@ class RiskMeasures:
         # Return the VaR
         return capital*(z*self.returns.stdvs() - self.returns.means())
     
-    # Calculates the ES from return parameters
-    def parametric_ES (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    # Calculates the ES from gaussian return parameters
+    def parametric_ES  (self, clvl:float, capital:float|None=1) -> np.ndarray:
 
         # Check if the threshold is acceptable
         self._check_clvl(clvl)

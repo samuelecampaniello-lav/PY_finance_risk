@@ -11,7 +11,7 @@ import mylib as SC
 def main() -> None:
 
     # Create the application object
-    app = SC.InteractiveTrj(SC.fat_tailed_gbm)
+    app = SC.InteractiveTrj(SC.Portfolio.fat_tailed_gbm)
 
     # Start the app (loop until closed)
     app.show()

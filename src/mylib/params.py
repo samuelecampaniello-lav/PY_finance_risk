@@ -1,19 +1,20 @@
 """
-PARAMETERS
+PARAMETER CLASSES
 
-Small classes containing sets of parameters (trajectories, gaussian returns, fit results).
-They depend on nothing but config: every other file can import them safely.
+Small classes containing sets of parameters.
+They must depend on nothing but config, 
+so that every other file can import them.
 """
-
-import numpy as np
-from typing import NamedTuple
-from mylib.config import DAYS_PER_YEAR
+import numpy        as     np
+from   typing       import NamedTuple
+from   mylib.config import DAYS_PER_YEAR
 
 
 # Class for parameters of trajectories-like data
 class TrjPar():
 
-    def __init__(self, N_trj:int, length:int, dt_y:float|None = 1/DAYS_PER_YEAR ):
+    # Initialize from explicit values
+    def __init__(self, N_trj:int, length:int, dt_y:float|None = 1/DAYS_PER_YEAR):
 
         # Check for complete initialization
         if (N_trj is None) or (length is None):
@@ -29,6 +30,7 @@ class TrjPar():
 # Class for parameters of gaussian-like returns
 class GaussPar():
 
+    # Initialize from explicit values, fix shape if necessary
     def __init__(self, means:np.ndarray, stdevs:np.ndarray ):
 
         # Check for complete initialization
@@ -48,14 +50,14 @@ class GaussPar():
 
         # Return error when incompatible geometries
         if means.shape != stdevs.shape or means.ndim != 2 or means.shape[1] != 1:
-            raise ValueError("means and stdevs must have shape (M, 1)")
+            raise ValueError("Means and Stdevs must have shape (M, 1)")
 
         # Store the parameters
         self.means = means
         self.stdevs = stdevs
 
 
-# Results of a least squares linear fit
+# Results of a least squares linear fit (WIP)
 class LinearFit(NamedTuple):
     slope: float
     intercept: float

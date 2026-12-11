@@ -1,19 +1,20 @@
 """
-GRAPHS PRINTING
+GRAPHS PLOTTING AND PRINTING
 
-To simply plot what you need, from plain vectors (the Portfolio ones are in mixins/plotting.py)
+To simply plot what you need from normal data vectors.
+The Portfolio class has its own mixins for most needs.
 """
-from typing import Tuple, Optional
-from pathlib import Path
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-import matplotlib.pyplot as plt
-import numpy as np
-from mylib.params import LinearFit
+import matplotlib.pyplot as     plt
+import numpy             as     np
+from   typing            import Tuple, Optional
+from   pathlib           import Path
+from   matplotlib.axes   import Axes
+from   matplotlib.figure import Figure
+from   mylib.params      import LinearFit
 
 
-# Saves a figure as folder/filename.png and closes it
-def save_plot(fig: Figure, folder: Path, filename: str) -> None:
+# Saves a figure as folder/filename.png, then closes it
+def save_plot(fig:Figure, folder:Path, filename:str) -> None:
 
     # Fit to the image size
     fig.tight_layout()
@@ -29,8 +30,7 @@ def save_plot(fig: Figure, folder: Path, filename: str) -> None:
 
 
 # Prints the histogram of one dataset of size N
-def hist_plot (
-    data:np.ndarray, 
+def hist_plot (data:np.ndarray, 
     ax:Axes | None=None, 
     folder:Path | None=None, 
     filename:str | None=None
@@ -46,7 +46,7 @@ def hist_plot (
     # Measure vector size
     N = data.size
 
-    # Prepare the figure size if not given or if given
+    # Prepare the figure size if not given / if given
     if ax is None:
         fig, ax = plt.subplots(figsize=(20/2.54,12/2.54))
     else:
@@ -72,13 +72,11 @@ def hist_plot (
 
 
 # Draws the points (x, y) in the cartesian plane
-def scatter_plot(
-    x: np.ndarray,
-    y: np.ndarray,
-    ax: Axes | None = None,
-    folder: Path | None = None,
-    filename: str | None = None
-) -> Optional[Tuple[Figure, Axes]]:
+def scatter_plot(x:np.ndarray, y:np.ndarray,
+    ax:Axes | None = None,
+    folder:Path | None = None,
+    filename:str | None = None
+)-> Optional[Tuple[Figure, Axes]]:
 
     # Error check: either both folder and filename are given, or neither
     if (folder is None) != (filename is None):
@@ -97,7 +95,7 @@ def scatter_plot(
     else:
         fig = ax.figure
 
-    # Plot the points (s is pointsize, alpha is transparency)
+    # Plot the points (s is point size, alpha is transparency)
     ax.scatter(x, y, s=8, color="steelblue", alpha=0.7)
 
     # Write the axis labels
@@ -120,13 +118,11 @@ def scatter_plot(
 
 
 # Draws the line y = alpha + beta*x 
-def line_plot(
-    beta: float,
-    alpha: float,
-    ax: Axes | None = None,
-    folder: Path | None = None,
-    filename: str | None = None
-    ) -> Optional[Tuple[Figure, Axes]]:
+def line_plot(alpha:float, beta:float,
+    ax:Axes | None = None,
+    folder:Path | None = None,
+    filename:str | None = None
+)-> Optional[Tuple[Figure, Axes]]:
 
     # Error check: either both folder and filename are given, or neither
     if (folder is None) != (filename is None):
@@ -161,7 +157,7 @@ def line_plot(
     return fig, ax
 
 
-# Builds the legend text of a fit: equation, R^2 and p-value
+# Builds the legend text of a fit (equation, R^2, p-value)
 def linear_fit_label(fit: LinearFit) -> str:
 
     # Very small p-values are written as "< 0.001"

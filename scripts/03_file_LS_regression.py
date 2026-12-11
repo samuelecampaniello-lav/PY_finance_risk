@@ -12,7 +12,7 @@ import mylib as SC
 def main() -> None:
 
     # Assign values to variables
-    tp = SC.TrjPar(N_trj=1,  length=20*SC.DAYS_PER_YEAR)
+    tp = SC.TrjPar(N_trj=1,  length=1*SC.DAYS_PER_YEAR)
     gp = SC.GaussPar(means= 0.1, stdevs=0.05) 
     filename = "Cache_for_fit"
 
@@ -32,13 +32,13 @@ def main() -> None:
     time = np.arange(mkt1.trj.length-1)
 
     # Make the linear regression (y=returns, must be a vector)
-    res = SC.linear_fit(time, mkt1.returns[0])
+    res = SC.linear_fit(time, mkt1.returns.data[0])
 
     # Plot the points
-    fig, ax = SC.scatter_plot(time, mkt1.returns[0])
+    fig, ax = SC.scatter_plot(time, mkt1.returns.data[0])
 
     # Plot the regressed line
-    SC.line_plot(res.slope, res.intercept, ax)
+    SC.line_plot(res.intercept, res.slope, ax)
 
     # Add the legend containing R^2 and p-value
     leg = mpatches.Patch(color='red', label=SC.linear_fit_label(res))
