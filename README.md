@@ -9,12 +9,13 @@ DIRECTORY TREE (GitHub):
 - docs/         &emsp;&emsp;&emsp;&emsp; notes and other documents if needed
 - pictures/     &emsp;&emsp;&emsp; graphs and other graphic outputs
 - scripts/      &emsp;&emsp;&emsp; useful scripts ready to be run
-- src/mylib/    &emsp;&emsp; library of various functions divided by type
+- src/mylib/    &emsp;&emsp; library of various functions divided by type. Has an internal hierarchy, see __init __.py 
 - tests/        &emsp;&emsp;&emsp;&emsp; codes for testing (file test_*.py)
 - .gitignore    &emsp;&emsp; files to be ignored when pushing to GitHub
 - Makefile      &emsp;&emsp;&emsp; useful commands defined in the environment (see below)
 - README        &emsp;&emsp;&emsp; this file, of course
 - pyproject     &emsp;&emsp;&emsp;identifiers of environment and overall working space
+
 
 IGNORED BY GitHub:
 - .git/                 &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; contains the committment cronology for GitHub
@@ -28,11 +29,10 @@ COMMANDS DEFINED (from root, when the environment is active):
 - make install            &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; installs mylib package in development mode
 - make test               &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; launches all test programs in tests/
 - make run PROG=example   &emsp; launches scripts/example.py
+- make publish            &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; updates the commit diary and pushes to GitHub
 
 
 WORK IN PROGRESS/TO DO LIST:
-- reading and writing CSV
-- linear regression
 - EWMA model generation
 - ARMA models generation
 - GARCH models generation
