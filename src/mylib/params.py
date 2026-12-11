@@ -1,11 +1,13 @@
 """
-FINANCIAL PARAMETERS
+PARAMETERS
 
-Classes containing various types of financial aggregations
+Small classes containing sets of parameters (trajectories, gaussian returns, fit results).
+They depend on nothing but config: every other file can import them safely.
 """
+
 import numpy as np
-from .SC_global import DAYS_PER_YEAR
-from .SC_math import TimeSeries
+from typing import NamedTuple
+from mylib.config import DAYS_PER_YEAR
 
 
 # Class for parameters of trajectories-like data
@@ -18,11 +20,11 @@ class TrjPar():
             raise ValueError("Write all info in initialization for TrjPar")
 
         # Parameters given explicitly
-        if (N_trj is not None) and (length is not None):
-            self.N_trj, self.length = N_trj, length
+        self.N_trj, self.length = N_trj, length
         
         # Set the step manually
         self.step = dt_y
+
 
 # Class for parameters of gaussian-like returns
 class GaussPar():
@@ -30,13 +32,12 @@ class GaussPar():
     def __init__(self, means:np.ndarray, stdevs:np.ndarray ):
 
         # Check for complete initialization
-        if (means is None) != (stdevs is None):
-            raise ValueError("Write all info in initialization for RetPar")
+        if (means is None) or (stdevs is None):
+            raise ValueError("Write all info in initialization for GaussPar")
 
         # Parameters given explicitly
-        if (means is not None) and (stdevs is not None):
-            means  = np.asarray(means,  dtype=float)
-            stdevs = np.asarray(stdevs, dtype=float)
+        means  = np.asarray(means,  dtype=float)
+        stdevs = np.asarray(stdevs, dtype=float)
 
         # Impose correct parameter geometry
         if   means.ndim  == 0: means  = means.reshape(1, 1)
@@ -54,12 +55,12 @@ class GaussPar():
         self.stdevs = stdevs
 
 
-# Class of returns from a Portfolio
-class Returns(TimeSeries):
-
-    # Initialization from prices ADD DIRECT INITIALIZATION
-    def __init__ (self, prices:np.ndarray):
-
-        
-        self.data = np.mean(prices, axis=-1, keepdims=True)
-
+# Results of a least squares linear fit
+class LinearFit(NamedTuple):
+    slope: float
+    intercept: float
+    slope_err: float            # standard error of the slope
+    intercept_err: float        # standard error of the intercept
+    r2: float
+    p_value: float              # test of slope = 0
+    n: int                      # number of points

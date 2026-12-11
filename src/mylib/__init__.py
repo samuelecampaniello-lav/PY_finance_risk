@@ -1,57 +1,45 @@
 """
 MYLIB: PERSONAL LIBRARY
 
-This file works as a package for all written functions / classes.
-Remember to always add here the new ones.
+Only public API here: inside the package, always import from the precise module, 
+never from here.
+
+Layers (each one imports only from the ones above it in this list):
+config  ->  params  ->  tools/  ->  mixins/  ->  portfolio  ->  apps/
 """
 
-from .SC_data    import DataFiles, delete_data
-from .SC_fin_par import TrjPar, GaussPar, Returns
-from .SC_finance import Portfolio, RiskMeasures
-from .SC_global  import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS
-from .SC_graph   import save_plot, DrawGraph, hist_plot, scatter_plot, line_plot, linear_fit_label
-from .SC_gui     import InteractiveTrj
-from .SC_math    import TimeSeries, linear_fit
-from .SC_mat_par import LinearFit
-from .SC_random  import gauss_steps, fat_tailed_steps, MarketGeneration
+from mylib.config    import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS
+from mylib.params    import TrjPar, GaussPar, LinearFit
+
+from mylib.tools.steps      import gauss_steps, fat_tailed_steps
+from mylib.tools.regression import linear_fit
+from mylib.tools.plots      import save_plot, hist_plot, scatter_plot, line_plot, linear_fit_label
+from mylib.tools.files      import delete_data
+
+from mylib.mixins.timeseries  import TimeSeries, Returns
+from mylib.mixins.risk        import RiskMeasures
+from mylib.mixins.generation  import MarketGeneration
+from mylib.mixins.files       import DataFiles
+from mylib.mixins.plotting    import DrawGraph
+
+from mylib.portfolio  import Portfolio
+from mylib.apps.gui   import InteractiveTrj
 
 __all__ = [
-    "DataFiles",
-    "delete_data",
-
-    "TrjPar", 
-    "GaussPar",
-    "Returns",
-
-    "Portfolio",
-    "RiskMeasures",
-
-    "S_0",
-    "DAYS_PER_YEAR",
-    "T_STUDENT_DOF",
-    "SEED",
-    "ROOT",
-    "INPUT_DATA",
-    "OUTPUT_DATA",
-    "TEMP_DATA",
-    "GENERATORS",
-
-    "save_plot",
-    "DrawGraph",
-    "hist_plot",
-    "scatter_plot",
-    "line_plot",
-    "LinearFit",
-    "linear_fit_label",
-
-    "InteractiveTrj",
-
-    "TimeSeries",
+    "S_0", "DAYS_PER_YEAR", "T_STUDENT_DOF", "SEED", "ROOT", "INPUT_DATA", "OUTPUT_DATA", "TEMP_DATA", "GENERATORS",
+    "TrjPar", "GaussPar", "LinearFit",
+    
+    "gauss_steps", "fat_tailed_steps",
     "linear_fit",
-
-    "LinearFit",
-
-    "gauss_steps",
-    "fat_tailed_steps",
-    "MarketGeneration"
+    "save_plot", "hist_plot", "scatter_plot", "line_plot", "linear_fit_label",
+    "delete_data",
+    
+    "TimeSeries", "Returns", 
+    "RiskMeasures", 
+    "MarketGeneration", 
+    "DataFiles", 
+    "DrawGraph",
+    
+    "Portfolio",
+    "InteractiveTrj",
 ]

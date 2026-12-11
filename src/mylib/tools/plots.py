@@ -1,15 +1,15 @@
 """
 GRAPHS PRINTING
 
-To simply plot what you need
+To simply plot what you need, from plain vectors (the Portfolio ones are in mixins/plotting.py)
 """
-from .SC_mat_par import LinearFit
 from typing import Tuple, Optional
 from pathlib import Path
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import numpy as np
+from mylib.params import LinearFit
 
 
 # Saves a figure as folder/filename.png and closes it
@@ -26,47 +26,6 @@ def save_plot(fig: Figure, folder: Path, filename: str) -> None:
 
     # Close the plot
     plt.close(fig)
-
-
-class DrawGraph:
-
-    # Draws the trajectories inside the asset, together
-        def trj_plot(
-            self, 
-            ax:Axes | None=None, 
-            folder:Path | None=None, 
-            filename:str | None=None
-        )-> Optional[Tuple[Figure, Axes]]:
-            
-            # Error check: either both folder and filename are given, or neither
-            if (folder is None) != (filename is None):
-                raise ValueError("You need both folder and filename, or neither")
-                
-            # Prepare x axis length
-            x_axis = np.linspace(0, (self.trj.length-1)*self.trj.step, self.trj.length)
-                
-            # Prepare the figure size if not given or if given
-            if ax is None:
-                fig, ax = plt.subplots(figsize=(20/2.54, 12/2.54))
-            else:
-                fig = ax.figure
-                
-            # Plot the trajectories (alpha is transparency)
-            ax.plot(x_axis, self.data.T, color="steelblue", alpha=0.2, linewidth=0.6)
-                
-            # Write a title on the image
-            ax.set_title(f"{self.trj.N_trj} trajectories of {self.trj.length} steps (S_0 = {self.data[0,0]})")
-                
-            # Draw a grid underneath
-            ax.grid(True, alpha=0.15)
-                    
-            # If required, save and close the plot
-            if folder is not None and filename is not None:
-                save_plot(fig, folder, filename)
-                return None
-            
-            # Otherwise, return Figure and Axes as they are
-            return fig, ax
 
 
 # Prints the histogram of one dataset of size N
@@ -107,7 +66,7 @@ def hist_plot (
         save_plot(fig, folder, filename)
         return None
     
-    # Otherwise, return the Axes as it is
+    # Otherwise, return the Axes as they are
     else:
         return fig, ax
 
@@ -200,6 +159,7 @@ def line_plot(
     
     # Otherwise, return Figure and Axes as they are
     return fig, ax
+
 
 # Builds the legend text of a fit: equation, R^2 and p-value
 def linear_fit_label(fit: LinearFit) -> str:
