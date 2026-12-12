@@ -5,7 +5,7 @@ Only public API here: inside the package, always import from the precise module,
 never from here.
 
 Layers (each one imports only from the ones before it in this list):
-config  ->  params  ->  tools/  ->  mixins/  ->  portfolio  ->  apps/
+config -> params -> tools/ -> mixins/ -> portfolio -> investment -> apps/
 """
 
 from mylib.config            import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS
@@ -23,7 +23,7 @@ from mylib.mixins.risk       import RiskMeasures
 from mylib.mixins.tseries    import TimeSeries, Returns
 
 from mylib.portfolio         import Portfolio
-
+from mylib.investment        import Investment
 from mylib.apps.gui          import InteractiveTrj
 
 __all__ = [
@@ -42,6 +42,6 @@ __all__ = [
     "TimeSeries", "Returns", 
     
     "Portfolio",
-    
+    "Investment",
     "InteractiveTrj",
 ]

@@ -25,13 +25,14 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
 
     # Standard initialization, from historical data
     def __init__ (self, data:np.ndarray, 
+        shares:np.ndarray|None=None,
         dt:float|None=1/DAYS_PER_YEAR):
         
         # Check for data
         if data is None:
             raise ValueError("Missing data in initializing Portfolio")
 
-        # Calculate basic parameters
+        # Calculate parameters of assets
         self.data = np.atleast_2d(np.asarray(data, dtype=float))
         self.trj = TrjPar(self.data.shape[0], self.data.shape[1], dt_y=dt)
         self.returns = Returns.from_prices(self.data)
@@ -66,9 +67,3 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
 
         # The generators already return a Portfolio
         return mktgen(tp, parameters, s_0=s_0, seed=seed)
-
-    # Given N measurements of M assets, returns the MxM cov matrix
-    def cov_matrix (self) -> np.ndarray:
-
-        # ddof=1 makes unbiased
-        return np.cov(self.data, ddof=1)

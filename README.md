@@ -6,7 +6,7 @@ I want to apply the things I have learned about risk managing and finance throug
 DIRECTORY TREE (GitHub):
 - .vscode/      &emsp;&emsp;&emsp; indications for VScode, e.g. testing functions
 - data/         &emsp;&emsp;&emsp;&emsp; input and output data of scripts
-- docs/         &emsp;&emsp;&emsp;&emsp; notes and other documents if needed
+- docs/         &emsp;&emsp;&emsp;&emsp; notes and other documents, including a commit diary
 - pictures/     &emsp;&emsp;&emsp; graphs and other graphic outputs
 - scripts/      &emsp;&emsp;&emsp; useful scripts ready to be run
 - src/mylib/    &emsp;&emsp; library of various functions divided by type. Has an internal hierarchy, see __init __.py 

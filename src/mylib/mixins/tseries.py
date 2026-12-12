@@ -22,7 +22,18 @@ class TimeSeries:
         
         # ddof=1 makes unbiased
         return np.std(self.data, axis=-1, ddof=1, keepdims=True)
-    
+
+    # Given M series of N numbers, returns the MxM covariance matrix
+    def covar(self) -> np.ndarray:
+
+        # ddof=1 makes unbiased
+        return np.cov(self.data, ddof=1)
+
+    # Given M series of N numbers, returns the MxM correlation matrix
+    def corrl(self) -> np.ndarray:
+
+        return np.corrcoef(self.data)
+
     # Given M series of N numbers, returns the M skewnesses
     def skews(self) -> np.ndarray:
 
@@ -45,18 +56,24 @@ class TimeSeries:
         # axis=1 means horizontal but accepts 1-line    
         return np.quantile(self.data, value, axis=-1, keepdims=True)
 
-    # Given M vectors of N numbers, calculates the MxN-1 simple returns
-    def rtrns (self) -> np.ndarray:
+    # Given M vectors of N numbers, calculates the MxN-1 simple daily returns
+    def day_rtrns (self) -> np.ndarray:
         
         # Remember: P(t+1) = (1+r)*P(t) -> N-1 returns
         return self.data[:, 1:] / self.data[:, :-1] - 1
 
-    # Given M vectors of N numbers, calculates the MxN-1 log returns
-    def log_rtrns (self) -> np.ndarray:
+    # Given M vectors of N numbers, calculates the MxN-1 dailylog returns
+    def day_log_rtrns (self) -> np.ndarray:
         
         # Remember: P(t+1) = exp(r)*P(t) -> N-1 log returns
         return np.log(self.data[:, 1:] / self.data[:, :-1])
 
+    # Given M sets of N numbers, returns the p-value of the Jarque-Bera test
+    def jb_tests(self) -> np.ndarray:
+
+        # Small p-value (< 0.05): the series is not normally distributed
+        # Either due to skewness, kurtosis, or both
+        return np.atleast_1d(stats.jarque_bera(self.data, axis=-1).pvalue)[:, None]
 
 # Class of returns from a Portfolio, structured with a self.data
 # Its existence inside Portfolio allows time series analysis on them too

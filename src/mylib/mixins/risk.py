@@ -81,3 +81,44 @@ class RiskMeasures:
     
         # Return the ES
         return capital*( self.returns.stdvs()*phi/(1-clvl/100) - self.returns.means())
+
+        # Fraction of days in which the loss exceeded the VaR (should be close to 1 - clvl/100)
+    
+    # Counts the percentage of days with losses greater than VaR
+    def exceptions_VaR(self, clvl:float, model:str="parametric") -> np.ndarray:
+    
+
+        # Pick the VaR to be tested (as return threshold, capital = 1)
+        if model == "parametric":
+            var = self.parametric_VaR(clvl)
+        elif model == "historic":
+            var = self.historic_VaR(clvl)
+        else:
+            raise ValueError(f"Model for the VaR must be parametric or historic, got {model!r}")
+
+        # Losses are returns with changed sign
+        losses = -self.returns.data
+
+        # Fraction of days with a loss bigger than the VaR
+        return np.mean(losses > var, axis=-1, keepdims=True)
+
+    # Calculates the annualized mean return
+    def ann_rtrns(self) -> np.ndarray:
+
+        # Daily mean divided by the step in years
+        return self.returns.means() / self.trj.step
+
+    # Calculates the annualized volatility
+    def ann_stdvs(self) -> np.ndarray:
+
+        # Daily stdev divided by the square root of the step in years
+        return self.returns.stdvs() / np.sqrt(self.trj.step)
+
+    # Calculates the Sharpe ratio
+    def sharpe(self, r_rf:float|None=0.0) -> np.ndarray:
+
+        # Annualized excess return over the risk-free rate per unit of volatility
+        return (self.ann_rtrns() - r_rf) / self.ann_stdvs()
+
+
+    
