@@ -11,7 +11,7 @@ from   mylib.params import TrjPar, GaussPar
 
 
 # Simulates M sets of N normally distributed steps
-def gauss_steps(tp:TrjPar, gp:GaussPar, seed:int| None=SEED) -> np.ndarray:
+def gauss_steps(tp:TrjPar, gp:GaussPar, seed:int=SEED) -> np.ndarray:
 
     # Initialize random number generator
     generator = np.random.default_rng(seed)
@@ -21,7 +21,7 @@ def gauss_steps(tp:TrjPar, gp:GaussPar, seed:int| None=SEED) -> np.ndarray:
 
 
 # Simulates M sets of N t-student distributed steps
-def fat_tailed_steps(tp:TrjPar, gp:GaussPar, seed:int| None=SEED) -> np.ndarray:
+def fat_tailed_steps(tp:TrjPar, gp:GaussPar, seed:int=SEED) -> np.ndarray:
 
     # Initialize random number generator
     generator = np.random.default_rng(seed)

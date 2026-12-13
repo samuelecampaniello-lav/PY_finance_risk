@@ -8,7 +8,18 @@ requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "matplotlib", "scipy", "statsmodels", "arch", "openpyxl"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ruff", "mypy"]
+
+# indications for ruff errorchecks (ignore same-line-if syntax)
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = ["E701"]
+
+# indications for mypy errorchecks
+[tool.mypy]
+files = ["src"]
+check_untyped_defs = true
+ignore_missing_imports = true
 
 # set up tool for the package
 [build-system]

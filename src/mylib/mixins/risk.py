@@ -8,58 +8,63 @@ import numpy       as     np
 from   scipy.stats import norm
 
 # Mixin for quantifying the risk of a Portfolio
-# REQUIRES: self.data, self.trj (TrjPar), self.returns (Returns)
+# REQUIRES: self.data, self.trj (TrjPar), self.returns (Returns), self.ann_... (TimeSeries)
 class RiskMeasures:
 
     # Checks that the confidence level is a percentage
     @staticmethod
     def check_clvl(clvl:float):
 
-        if not 0<= clvl <= 100:
-            raise ValueError(f"Confidence must be between 0 and 100, got {clvl}")
+        if not 50 <= clvl < 100:
+            raise ValueError(f"Meaningful confidence must be between 50 and 100, got {clvl}")
 
-    # Given M vectors of N numbers, returns the max drawdown
+    # Given M vectors of N numbers, returns the max drawdown [%]
     def max_drawdown(self) -> np.ndarray:
 
-        # Finds the peak, axis=1 means horizontal but accepts 1-line
-        peak = np.maximum.accumulate(self.data, axis=-1)
-        
-        # Returns the max drawdowns, correctly oriented
-        drawdown = (self.data - peak) / peak
-        return np.min(drawdown, axis=-1, keepdims=True) 
-    
-    # Calculates the VaR from historical returns
-    def historic_VaR   (self, clvl:float, capital:float|None=1) -> np.ndarray:
+        # Prepare the starting position
+        start = np.ones((self.trj.N_trj, 1))
 
-        # Check if the threshold is acceptable
-        self.check_clvl(clvl)
-    
-        # Select the quantile (uses safety margin percentages)
-        loss= -np.quantile(self.returns.data, 1-clvl/100, axis=-1, keepdims=True)
+        # Build the cumulative return
+        wealth = np.cumprod(np.hstack((start, 1 + self.returns.data)), axis=-1)
         
-        # Return the value at risk
-        return loss*capital
-    
-    # Calculates the ES from historical returns
-    def historic_ES    (self, clvl:float, capital:float|None=1) -> np.ndarray:
+        # Identify the peak (so that deposits are ignored)
+        peak = np.maximum.accumulate(wealth, axis=-1)
         
-        # Check if the threshold is acceptable
+        # Return the pax drawdown as a percentage
+        return np.min(100*(wealth/peak - 1), axis=-1, keepdims=True)
+
+    # Given M vectors of N numbers, returns the leftmost percentile dataset
+    def left_tail(self, clvl):
+
+        # Check that the confidence is well defined
         self.check_clvl(clvl)
-    
-        # Order the returns horizontally
+
+        # Reorder the data smallest to largest horizontally
         ordered = np.sort(self.returns.data, axis=-1)
-    
-        # Pick how many to average (fix for python numbers)
-        n = max(1, int(np.ceil((1 - clvl/100)*(self.trj.length-1) - 1e-9)))
-    
-        # Return the expected shortfall
-        return -ordered[..., :n].mean(axis=-1, keepdims=True)*capital
-    
+        
+        # Select the percentile datapoint
+        n = max(1, int(np.ceil((1 - clvl/100) * ordered.shape[-1] - 1e-9)))
+        
+        # Return the datasets of interest
+        return ordered[..., :n]
+
+    # Calculares the VaR from historical data
+    def historic_VaR(self, clvl, capital=1):
+
+        # Rightmost point of the loss tail
+        return -self.left_tail(clvl)[..., -1:] * capital
+
+    # Calculates the ES from historical data
+    def historic_ES(self, clvl, capital=1):
+        
+        # Average point of the loss tail
+        return -self.left_tail(clvl).mean(axis=-1, keepdims=True) * capital
+
     # Calculates the VaR from gaussian return parameters
-    def parametric_VaR (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    def parametric_VaR (self, clvl:float, capital:float=1) -> np.ndarray:
 
         # Check if the threshold is acceptable
-        self._check_clvl(clvl)
+        self.check_clvl(clvl)
             
         # Calculate Z value
         z = norm.ppf(clvl/100)
@@ -68,10 +73,10 @@ class RiskMeasures:
         return capital*(z*self.returns.stdvs() - self.returns.means())
     
     # Calculates the ES from gaussian return parameters
-    def parametric_ES  (self, clvl:float, capital:float|None=1) -> np.ndarray:
+    def parametric_ES  (self, clvl:float, capital:float=1) -> np.ndarray:
 
         # Check if the threshold is acceptable
-        self._check_clvl(clvl)
+        self.check_clvl(clvl)
         
         # Calculate Z value
         z = norm.ppf(clvl/100)
@@ -87,7 +92,6 @@ class RiskMeasures:
     # Counts the percentage of days with losses greater than VaR
     def exceptions_VaR(self, clvl:float, model:str="parametric") -> np.ndarray:
     
-
         # Pick the VaR to be tested (as return threshold, capital = 1)
         if model == "parametric":
             var = self.parametric_VaR(clvl)
@@ -102,20 +106,8 @@ class RiskMeasures:
         # Fraction of days with a loss bigger than the VaR
         return np.mean(losses > var, axis=-1, keepdims=True)
 
-    # Calculates the annualized mean return
-    def ann_rtrns(self) -> np.ndarray:
-
-        # Daily mean divided by the step in years
-        return self.returns.means() / self.trj.step
-
-    # Calculates the annualized volatility
-    def ann_stdvs(self) -> np.ndarray:
-
-        # Daily stdev divided by the square root of the step in years
-        return self.returns.stdvs() / np.sqrt(self.trj.step)
-
     # Calculates the Sharpe ratio
-    def sharpe(self, r_rf:float|None=0.0) -> np.ndarray:
+    def sharpe(self, r_rf:float=0.0) -> np.ndarray:
 
         # Annualized excess return over the risk-free rate per unit of volatility
         return (self.ann_rtrns() - r_rf) / self.ann_stdvs()

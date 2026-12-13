@@ -35,7 +35,7 @@ def validate_path(folder:str, filename:str, allowed:tuple[str, ...], default_suf
 
 
 # Deletes a file from data/<folder>, only one file at a time
-def delete_data(folder:str, filename:str, is_missing_ok:bool|None=False) -> None:
+def delete_data(folder:str, filename:str, is_missing_ok:bool=False):
 
     # Stop if the suffix is missing
     if not Path(filename).suffix:

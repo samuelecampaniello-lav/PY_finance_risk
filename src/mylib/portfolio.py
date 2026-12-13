@@ -25,8 +25,7 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
 
     # Standard initialization, from historical data
     def __init__ (self, data:np.ndarray, 
-        shares:np.ndarray|None=None,
-        dt:float|None=1/DAYS_PER_YEAR):
+        dt:float=1/DAYS_PER_YEAR):
         
         # Check for data
         if data is None:
@@ -40,7 +39,7 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
     # Initialization from data file
     @classmethod
     def from_file(cls, folder:str, filename:str, 
-        dt:float|None=1/DAYS_PER_YEAR
+        dt:float=1/DAYS_PER_YEAR
     )-> Portfolio:
 
         # Read from .csv file
@@ -52,8 +51,8 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
     @classmethod
     def from_generator(cls, tp:TrjPar, generator:str, 
         parameters:GaussPar,   # add |NewPar when a different generator is created
-        s_0:float|None=S_0, 
-        seed:int|None=SEED  
+        s_0:float=S_0, 
+        seed:int=SEED  
     ) -> Portfolio:
 
         # Check if the generator is in the list

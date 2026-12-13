@@ -14,11 +14,15 @@ from   mylib.config import DAYS_PER_YEAR
 class TrjPar():
 
     # Initialize from explicit values
-    def __init__(self, N_trj:int, length:int, dt_y:float|None = 1/DAYS_PER_YEAR):
+    def __init__(self, N_trj:int, length:int, dt_y:float = 1/DAYS_PER_YEAR):
 
         # Check for complete initialization
         if (N_trj is None) or (length is None):
             raise ValueError("Write all info in initialization for TrjPar")
+
+        # Check for positive parameters
+        if N_trj < 1 or length < 1:
+            raise ValueError("N_trj and length must be at least 1")
 
         # Parameters given explicitly
         self.N_trj, self.length = N_trj, length
@@ -40,6 +44,12 @@ class GaussPar():
         # Parameters given explicitly
         means  = np.asarray(means,  dtype=float)
         stdevs = np.asarray(stdevs, dtype=float)
+
+        # Check for acceptable parameters
+        if not (np.isfinite(means).all() and np.isfinite(stdevs).all()):
+            raise ValueError("Means and stdevs must be finite")
+        if (stdevs < 0).any():
+            raise ValueError("Stdevs cannot be negative")
 
         # Impose correct parameter geometry
         if   means.ndim  == 0: means  = means.reshape(1, 1)

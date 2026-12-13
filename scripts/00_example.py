@@ -4,7 +4,7 @@ EXAMPLE PROGRAM
 Run from root with:  make run PROG=00_example
 """
 
-import mylib as SC
+# import mylib as SC
 
 # Main
 def main() -> None:

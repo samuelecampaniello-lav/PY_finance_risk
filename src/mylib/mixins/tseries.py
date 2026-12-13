@@ -68,12 +68,25 @@ class TimeSeries:
         # Remember: P(t+1) = exp(r)*P(t) -> N-1 log returns
         return np.log(self.data[:, 1:] / self.data[:, :-1])
 
+    # Calculates the annualized mean return
+    def ann_rtrns(self) -> np.ndarray:
+
+        # Daily mean divided by the step in years
+        return self.returns.means() / self.trj.step
+
+    # Calculates the annualized volatility
+    def ann_stdvs(self) -> np.ndarray:
+
+        # Daily stdev divided by the square root of the step in years
+        return self.returns.stdvs() / np.sqrt(self.trj.step)
+
     # Given M sets of N numbers, returns the p-value of the Jarque-Bera test
     def jb_tests(self) -> np.ndarray:
 
         # Small p-value (< 0.05): the series is not normally distributed
         # Either due to skewness, kurtosis, or both
         return np.atleast_1d(stats.jarque_bera(self.data, axis=-1).pvalue)[:, None]
+
 
 # Class of returns from a Portfolio, structured with a self.data
 # Its existence inside Portfolio allows time series analysis on them too
@@ -89,3 +102,4 @@ class Returns(TimeSeries):
     def from_prices (cls, prices:np.ndarray) -> "Returns":
         prices = np.atleast_2d(np.asarray(prices, dtype=float))
         return cls(prices[:, 1:] / prices[:, :-1] - 1)
+

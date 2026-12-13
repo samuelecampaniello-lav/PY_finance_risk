@@ -31,51 +31,54 @@ class MarketGeneration:
     # Simulates M arithmetic brownian motions with N points (N-1 steps of length dt)
     @classmethod
     def abm(cls, tp:TrjPar, gp:GaussPar, 
-        s_0:float|None=S_0, seed:int|None=SEED):
+        s_0:float=S_0, seed:int=SEED):
 
-        # Calculate the parameters for the steps
+        # Correct parameters for single step (N-1 steps)
         tp_s, gp_s = cls.step_par(tp, gp)
 
-        # Generate M sets of N-1 normally distributed steps
+        # Build the steps from the parameters
         steps = gauss_steps(tp_s, gp_s, seed=seed)
         
-        # Create M starting points at S_0
-        start = np.full((tp_s.N_trj,1), s_0)
+        # Make the starting point
+        zeros = np.zeros((tp_s.N_trj, 1))
+        
+        # Build the complete motion
+        motion = s_0 * (1 + np.cumsum(np.hstack((zeros, steps)), axis=-1))
 
-        # Calculate cumulative motions
-        motion = s_0 + np.cumsum(steps, axis=-1)
-
-        # Return overall motions
-        return cls( np.hstack((start, motion)), dt=tp.step )
+        # Return the Portfolio
+        return cls(motion, dt=tp.step)
 
     # Simulates M geometric brownian motions with N points (N-1 steps of length dt)
     @classmethod
     def gbm(cls, tp:TrjPar, gp:GaussPar, 
-        s_0:float|None=S_0, seed:int|None=SEED):
+        s_0:float=S_0, seed:int=SEED):
 
         # Calculate the parameters for the steps
         tp_s, gp_s = cls.step_par(tp, gp)
 
         # Generate M sets of N-1 normally distributed log returns
-        logret = gauss_steps(tp_s, GaussPar(gp_s.means - 0.5*gp_s.stdevs**2, gp_s.stdevs), seed=seed)
+        logret = gauss_steps(tp_s, GaussPar(gp_s.means - 0.5*gp_s.stdevs**2, gp_s.stdevs), seed)
 
+       # Derive the complete log motion
+        path = np.hstack((np.zeros((tp_s.N_trj, 1)), np.cumsum(logret, axis=-1)))
+        
         # Calculate path by exponentiating start + steps
-        return cls(s_0*np.exp(np.hstack((np.zeros((tp_s.N_trj,1)), np.cumsum(logret, axis=-1)))), dt=tp.step)
+        return cls(s_0*np.exp(path), dt=tp.step)
 
     # Simulates M t-student geometric brownian motions, with N points (N-1 steps of length dt)
     @classmethod
     def fat_tailed_gbm(cls, tp:TrjPar, gp:GaussPar, 
-        s_0:float|None=S_0, seed:int|None=SEED):
+        s_0:float=S_0, seed:int=SEED):
 
         # Calculate the parameters for the steps
         tp_s, gp_s = cls.step_par(tp, gp)
         
-        # Generate M sets of N-1 t-student distributed returns
-        ret = fat_tailed_steps(tp_s, gp_s, seed)
+        # Generate M sets of N-1 t-student distributed log returns
+        logret = fat_tailed_steps(tp_s, GaussPar(gp_s.means - 0.5*gp_s.stdevs**2, gp_s.stdevs), seed)
         
-        # Derive daily multiplication factors (1+R)
-        fact = np.hstack((np.ones((tp_s.N_trj, 1)), 1 + ret))
+        # Derive the complete log motion
+        path = np.hstack((np.zeros((tp_s.N_trj, 1)), np.cumsum(logret, axis=-1)))
 
-        # Path given by horizontally multiplied factors
-        return cls(s_0*np.cumprod(fact, axis=-1), dt=tp.step)
+        # Path given by exponentiating
+        return cls(s_0*np.exp(path), dt=tp.step)
 

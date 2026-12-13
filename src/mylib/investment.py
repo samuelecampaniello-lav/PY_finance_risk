@@ -19,7 +19,7 @@ from   mylib.portfolio      import Portfolio
 class Investment:
 
     # Initialization from which market, distribution weights of capital, tot capital
-    def __init__ (self, market:Portfolio, weights:np.ndarray|None=None, capital:float|None=S_0):
+    def __init__ (self, market:Portfolio, weights:np.ndarray|None=None, capital:float=S_0):
 
         # Trajectory parameters
         self.trj = market.trj
@@ -52,13 +52,13 @@ class Investment:
             raise ValueError(f"{name} must be a positive integer, got {value!r}")
     
     # Common engine of all strategies, following the money held in each asset step by step
-    def strategy_run (self, contribution:float|None=0.0, contribution_every:int|None=None, rebalance_every:int|None=None) -> Portfolio:
+    def strategy_run (self, contribution:float=0.0, contribution_every:int|None=None, rebalance_every:int|None=None) -> Portfolio:
 
         # Growth factors of the assets: M x (N-1)
         growth = 1 + self.market.returns.data
 
         # Money held in each asset at the start
-        hold = self.weights*self.capital
+        hold = self.capital*self.weights/100
 
         # Value of the investment and its time-weighted returns
         value = np.empty(self.trj.length)
@@ -74,11 +74,11 @@ class Investment:
 
             # Investor adds money according to weights
             if contribution_every is not None and t % contribution_every == 0:
-                hold = hold + self.weights*contribution
+                hold = hold + self.weights*contribution/100
 
             # Rebalancings bring back the investments to desired weights
             if rebalance_every is not None and t % rebalance_every == 0:
-                hold = self.weights*hold.sum()
+                hold = self.weights*hold.sum()/100
 
             # Save the value of the portfolio
             value[t] = hold.sum()
@@ -101,19 +101,19 @@ class Investment:
     def rebalance (self, every:int|None=1) -> Portfolio:
 
         # Check frequency is acceptable
-        self.check_every(every, "every")
+        self.check_natural(every, "every")
 
         # Run the strategy
-        return self._run(rebalance_every=every)
+        return self.strategy_run(rebalance_every=every)
 
     # Every "every" steps invests "amount" of money according to the weights. Allows rebalancing.
-    def accumulation (self, amount:float, every:int|None=21, rebalance_every:int|None=None) -> Portfolio:
+    def accumulation_DCA (self, amount:float, every:int|None=21, rebalance_every:int|None=None) -> Portfolio:
 
         # Check accumulation and rebalancing frequencies are acceptable
-        self.check_every(every, "every")
+        self.check_natural(every, "every")
         if rebalance_every is not None:
-            self.check_every(rebalance_every, "rebalance_every")
+            self.check_natural(rebalance_every, "rebalance_every")
 
         # Run the strategy
-        return self._run(contribution=amount, contribution_every=every, rebalance_every=rebalance_every)
+        return self.strategy_run(contribution=amount, contribution_every=every, rebalance_every=rebalance_every)
 
