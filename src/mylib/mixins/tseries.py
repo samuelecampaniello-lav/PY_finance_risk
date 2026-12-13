@@ -3,13 +3,16 @@ TIME SERIES ANALYSIS
 
 Mixins of time series analysis functions, made to work in parallel on rows.
 """
-import numpy as     np
-from   scipy import stats
-
+import numpy        as     np
+from   scipy        import stats
+from   mylib.params import TrjPar
 
 # Mixin giving statistics of mostly generic time series.
-# REQUIRES: self.data  (MxN matrix)
-class TimeSeries:
+# After the name, annotations allow the use of undefine variable types
+class TimeSeries: 
+    data:    np.ndarray
+    trj:     TrjPar
+    returns: "Returns"
 
     # Given M series of N numbers, returns the M means
     def means (self) -> np.ndarray:

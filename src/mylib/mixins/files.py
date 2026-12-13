@@ -10,8 +10,9 @@ from   mylib.tools.files import validate_path
 
 
 # Allows a class to read / write data from .csv files
-# REQUIRES: self.data (MxN matrix)
+# After the name, annotations allow the use of undefine variable types
 class DataFiles:
+    data:np.ndarray
 
     # Reads a csv from data/<folder>, returns the content as matrix
     @staticmethod

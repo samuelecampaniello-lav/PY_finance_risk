@@ -6,7 +6,7 @@ The Portfolio class has its own mixins for most needs.
 """
 import matplotlib.pyplot as     plt
 import numpy             as     np
-from   typing            import Tuple, Optional
+from   typing            import Tuple, Optional, cast
 from   pathlib           import Path
 from   matplotlib.axes   import Axes
 from   matplotlib.figure import Figure
@@ -50,7 +50,7 @@ def hist_plot (data:np.ndarray,
     if ax is None:
         fig, ax = plt.subplots(figsize=(20/2.54,12/2.54))
     else:
-        fig = ax.figure
+        fig = cast(Figure, ax.figure)
 
     # Plot the actual histogram
     ax.hist(data, bins="auto", alpha=0.7, color="steelblue")
@@ -93,7 +93,7 @@ def scatter_plot(x:np.ndarray, y:np.ndarray,
     if ax is None:
         fig, ax = plt.subplots(figsize=(20/2.54, 12/2.54))
     else:
-        fig = ax.figure
+        fig = cast(Figure, ax.figure)
 
     # Plot the points (s is point size, alpha is transparency)
     ax.scatter(x, y, s=8, color="steelblue", alpha=0.7)
@@ -136,7 +136,7 @@ def line_plot(alpha:float, beta:float,
     if ax is None:
         fig, ax = plt.subplots(figsize=(20/2.54, 12/2.54))
     else:
-        fig = ax.figure
+        fig = cast(Figure, ax.figure)
 
     # Draw the line through (0, intercept) with the given slope, spans the whole view
     ax.axline((0.0, alpha), slope=beta, color="red", linewidth=1.5)

@@ -6,6 +6,7 @@ They must depend on nothing but config,
 so that every other file can import them.
 """
 import numpy        as     np
+from   numpy.typing import ArrayLike
 from   typing       import NamedTuple
 from   mylib.config import DAYS_PER_YEAR
 
@@ -35,7 +36,8 @@ class TrjPar():
 class GaussPar():
 
     # Initialize from explicit values, fix shape if necessary
-    def __init__(self, means:np.ndarray, stdevs:np.ndarray ):
+    # ArrayLike makes indistinguishable for error checking floats and ndarrays
+    def __init__(self, means:ArrayLike, stdevs:ArrayLike):
 
         # Check for complete initialization
         if (means is None) or (stdevs is None):

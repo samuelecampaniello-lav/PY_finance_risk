@@ -17,7 +17,7 @@ class InteractiveTrj:
     # Builds the window and connects the controls 
     # "model" is the function that simulates the motion: 
     # it must have the signature of Portfolio.abm and return a Portfolio
-    def __init__(self, model, s_0: float|None = S_0, seed:int |None=SEED):
+    def __init__(self, model, s_0: float= S_0, seed:int=SEED):
 
         # Store the generating function
         self.model = model
@@ -33,12 +33,12 @@ class InteractiveTrj:
         self.fig, self.ax = plt.subplots(figsize=(20/2.54, 12/2.54))
         self.fig.subplots_adjust(bottom=0.34)
 
-        # Each control lives in its own small axes: [left, bottom, width, height] in figure percentage
+        # Each control lives in its own small axes: (left, bottom, width, height) in figure percentage
         # Textboxes for the yearly mean, stdev, days, trajectories (the text must be a string)
-        self.tb_mean = TextBox(self.fig.add_axes([0.15, 0.24, 0.3, 0.035]), "Mean (yearly)", initial=str(self.ret.means[0,0]))
-        self.tb_stdev= TextBox(self.fig.add_axes([0.15, 0.19, 0.3, 0.035]), "Stdev (yearly)",initial=str(self.ret.stdevs[0,0]))
-        self.tb_days = TextBox(self.fig.add_axes([0.15, 0.14, 0.3, 0.035]), "Days",          initial=str(self.trj.length))
-        self.tb_traj = TextBox(self.fig.add_axes([0.15, 0.09, 0.3, 0.035]), "Trajectories",  initial=str(self.trj.N_trj))
+        self.tb_mean = TextBox(self.fig.add_axes((0.15, 0.24, 0.3, 0.035)), "Mean (yearly)", initial=str(self.ret.means[0,0]))
+        self.tb_stdev= TextBox(self.fig.add_axes((0.15, 0.19, 0.3, 0.035)), "Stdev (yearly)",initial=str(self.ret.stdevs[0,0]))
+        self.tb_days = TextBox(self.fig.add_axes((0.15, 0.14, 0.3, 0.035)), "Days",          initial=str(self.trj.length))
+        self.tb_traj = TextBox(self.fig.add_axes((0.15, 0.09, 0.3, 0.035)), "Trajectories",  initial=str(self.trj.N_trj))
         
         # Button that changes the random numbers generation
         self.b_seed = Button(self.fig.add_axes([0.15, 0.03, 0.3, 0.035]), "New seed")
@@ -98,7 +98,7 @@ class InteractiveTrj:
         self.fig.canvas.draw_idle()
 
     # Changes the seed and redraws (button passes the click event, not needed)
-    def new_seed(self, _) -> None:
+    def new_seed(self, _):
 
         # Next seed
         self.seed += 1
@@ -107,7 +107,7 @@ class InteractiveTrj:
         self.redraw()
 
     # Saves the shown picture (button passes the click event, not needed)
-    def save_pic(self, _) -> None:
+    def save_pic(self, _):
 
         # Increase the counter
         self.saved_count +=1
@@ -116,24 +116,24 @@ class InteractiveTrj:
         filename = "IntTrj_"+str(self.saved_count)+".png"
 
         # Create a list for simplicity
-        l=[self.tb_mean.ax, self.tb_stdev.ax, self.tb_days.ax, self.tb_traj.ax, self.b_seed.ax, self.b_save.ax]
+        widgets =[self.tb_mean.ax, self.tb_stdev.ax, self.tb_days.ax, self.tb_traj.ax, self.b_seed.ax, self.b_save.ax]
 
         # Hide the widgets
-        for ax in l:
+        for ax in widgets:
             ax.set_visible(False)
 
         # Fix size and save
         self.fig.savefig(ROOT / "pictures" / filename, dpi=300, bbox_inches="tight")
 
         # Show the widgets again
-        for ax in l:
+        for ax in widgets:
             ax.set_visible(True)
 
         # Reprise controls
         self.fig.canvas.draw_idle()
 
     # Starts the event loop and returns when the window is closed
-    def show(self) -> None:
+    def show(self):
 
         # Shows the window and waits for the user 
         plt.show()

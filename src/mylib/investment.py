@@ -98,7 +98,7 @@ class Investment:
         return self.strategy_run()
 
     # Every "every" steps bring the weights back to the chosen ones
-    def rebalance (self, every:int|None=1) -> Portfolio:
+    def rebalance (self, every:int=1) -> Portfolio:
 
         # Check frequency is acceptable
         self.check_natural(every, "every")
@@ -107,7 +107,7 @@ class Investment:
         return self.strategy_run(rebalance_every=every)
 
     # Every "every" steps invests "amount" of money according to the weights. Allows rebalancing.
-    def accumulation_DCA (self, amount:float, every:int|None=21, rebalance_every:int|None=None) -> Portfolio:
+    def accumulation_DCA (self, amount:float, every:int=21, rebalance_every:int|None=None) -> Portfolio:
 
         # Check accumulation and rebalancing frequencies are acceptable
         self.check_natural(every, "every")

@@ -6,16 +6,18 @@ Complementary plotting options are in tools/plots.py.
 """
 import numpy             as     np
 import matplotlib.pyplot as     plt
-from   typing            import Tuple, Optional
+from   typing            import Tuple, Optional, cast
 from   pathlib           import Path
 from   matplotlib.axes   import Axes
 from   matplotlib.figure import Figure
 from   mylib.tools.plots import save_plot
-
+from   mylib.params      import TrjPar
 
 # Mixin for drawing Portfolio related graphs from data.
-# REQUIRES: self.data, self.trj (TrjPar)
+# After the name, annotations allow the use of undefine variable types
 class DrawGraph:
+    data: np.ndarray
+    trj:  TrjPar
 
     # Draws the trajectories of the assets, together
     def trj_plot(
@@ -36,7 +38,7 @@ class DrawGraph:
         if ax is None:
             fig, ax = plt.subplots(figsize=(20/2.54, 12/2.54))
         else:
-            fig = ax.figure
+            fig = cast(Figure, ax.figure)
             
         # Plot the trajectories (alpha is transparency)
         ax.plot(x_axis, self.data.T, color="steelblue", alpha=0.2, linewidth=0.6)

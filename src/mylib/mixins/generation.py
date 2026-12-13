@@ -9,11 +9,16 @@ import numpy              as     np
 from   mylib.config       import S_0, SEED
 from   mylib.params       import TrjPar, GaussPar
 from   mylib.tools.random import gauss_steps, fat_tailed_steps
-
+from   typing             import TYPE_CHECKING
 
 # Generates various market histories
 # REQUIRES: initializable as cls(data, dt=...)
 class MarketGeneration:
+
+    # Placeholder for initialization
+    # Allows returning cls(...) without mistakes
+    if TYPE_CHECKING:
+        def __init__(self, data:np.ndarray, dt:float=...)->None: ...
 
     # Given the parameters of the motion (yearly), returns the single step parameters
     @staticmethod

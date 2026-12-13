@@ -4,13 +4,25 @@ RISK MANAGEMENT
 The heart of the whole PY_finance_risk project.
 Mixins for calculating various risk management metrics.
 """
-import numpy       as     np
-from   scipy.stats import norm
+import numpy                as     np
+from   scipy.stats          import norm
+from   typing               import TYPE_CHECKING
+from   mylib.params         import TrjPar
+from   mylib.mixins.tseries import Returns
 
 # Mixin for quantifying the risk of a Portfolio
-# REQUIRES: self.data, self.trj (TrjPar), self.returns (Returns), self.ann_... (TimeSeries)
+# After the name, annotations allow the use of undefine variable types
 class RiskMeasures:
+    data:    np.ndarray
+    trj:     TrjPar
+    returns: Returns
 
+    # These lines protect the use of functions defined in external mixins
+    # This way we remove the need for superfluous matrioska-like mixins
+    if TYPE_CHECKING:
+        def ann_rtrns(self) -> np.ndarray: ...
+        def ann_stdvs(self) -> np.ndarray: ...
+    
     # Checks that the confidence level is a percentage
     @staticmethod
     def check_clvl(clvl:float):
