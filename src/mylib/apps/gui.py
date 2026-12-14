@@ -41,10 +41,10 @@ class InteractiveTrj:
         self.tb_traj = TextBox(self.fig.add_axes((0.15, 0.09, 0.3, 0.035)), "Trajectories",  initial=str(self.trj.N_trj))
         
         # Button that changes the random numbers generation
-        self.b_seed = Button(self.fig.add_axes([0.15, 0.03, 0.3, 0.035]), "New seed")
+        self.b_seed = Button(self.fig.add_axes((0.15, 0.03, 0.3, 0.035)), "New seed")
 
         # Button to save the picture
-        self.b_save = Button(self.fig.add_axes([0.5, 0.03, 0.3, 0.035]), "Save picture")
+        self.b_save = Button(self.fig.add_axes((0.5, 0.03, 0.3, 0.035)), "Save picture")
 
         # Connect every textbox to the redraw method, so that it runs each time the text is submitted
         for tb in (self.tb_mean, self.tb_stdev, self.tb_days, self.tb_traj):

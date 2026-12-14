@@ -1,3 +1,0 @@
-""" TESTS FOR SC_MATH """
-
-# WIP

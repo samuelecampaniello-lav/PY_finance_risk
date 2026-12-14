@@ -18,7 +18,7 @@ class MarketGeneration:
     # Placeholder for initialization
     # Allows returning cls(...) without mistakes
     if TYPE_CHECKING:
-        def __init__(self, data:np.ndarray, dt:float=...)->None: ...
+        def __init__(self, data:np.ndarray, dt:float=...): ...
 
     # Given the parameters of the motion (yearly), returns the single step parameters
     @staticmethod
