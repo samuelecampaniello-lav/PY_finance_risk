@@ -9,7 +9,7 @@ config -> params -> tools/ -> mixins/ -> portfolio -> investment -> apps/
 """
 
 from mylib.config            import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS
-from mylib.params            import TrjPar, GaussPar, LinearFit
+from mylib.params            import TrjPar, GaussPar, EwmaPar, LinearFit
 
 from mylib.tools.files       import DATA_FOLDERS, validate_path, delete_data
 from mylib.tools.fit         import linear_fit
@@ -20,7 +20,7 @@ from mylib.mixins.files      import DataFiles
 from mylib.mixins.generation import MarketGeneration
 from mylib.mixins.graphs     import DrawGraph
 from mylib.mixins.risk       import RiskMeasures
-from mylib.mixins.tseries    import TimeSeries, Returns
+from mylib.mixins.tseries    import TimeSeries, Returns, Volatility
 
 from mylib.portfolio         import Portfolio
 from mylib.investment        import Investment
@@ -28,7 +28,7 @@ from mylib.apps.gui          import InteractiveTrj
 
 __all__ = [
     "S_0", "DAYS_PER_YEAR", "T_STUDENT_DOF", "SEED", "ROOT", "INPUT_DATA", "OUTPUT_DATA", "TEMP_DATA", "GENERATORS",
-    "TrjPar", "GaussPar", "LinearFit",
+    "TrjPar", "GaussPar", "EwmaPar", "LinearFit",
 
     "DATA_FOLDERS","validate_path","delete_data",
     "linear_fit",
@@ -39,7 +39,7 @@ __all__ = [
     "MarketGeneration",
     "DrawGraph",
     "RiskMeasures", 
-    "TimeSeries", "Returns", 
+    "TimeSeries", "Returns", "Volatility",
     
     "Portfolio",
     "Investment",

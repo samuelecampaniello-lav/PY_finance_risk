@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import numpy                   as     np
 from   mylib.config            import DAYS_PER_YEAR, S_0, SEED, GENERATORS
-from   mylib.params            import TrjPar, GaussPar
-from   mylib.mixins.tseries    import TimeSeries, Returns
+from   mylib.params            import TrjPar, GaussPar, EwmaPar
+from   mylib.mixins.tseries    import TimeSeries, Returns, Volatility
 from   mylib.mixins.generation import MarketGeneration
 from   mylib.mixins.files      import DataFiles
 from   mylib.mixins.risk       import RiskMeasures
@@ -25,7 +25,9 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
 
     # Standard initialization, from historical data
     def __init__ (self, data:np.ndarray, 
-        dt:float=1/DAYS_PER_YEAR):
+        dt:float=1/DAYS_PER_YEAR, 
+        volatility:np.ndarray|None=None
+    ):
         
         # Check for data
         if data is None:
@@ -35,6 +37,16 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
         self.data = np.atleast_2d(np.asarray(data, dtype=float))
         self.trj = TrjPar(self.data.shape[0], self.data.shape[1], dt_y=dt)
         self.returns = Returns.from_prices(self.data)
+
+        # Volatility is assumed const if not specified otherwise
+        if volatility is None:
+            self.volatility = Volatility.from_returns(self.returns)
+        else:
+            self.volatility = Volatility(volatility)
+
+        # Volatility and returns must have the same geometry
+        if self.volatility.data.shape != self.returns.data.shape:
+            raise ValueError("Volatility must have the same shape as the returns (M, N-1)")
 
     # Initialization from data file
     @classmethod
@@ -50,7 +62,7 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
     # Initialization from generator given adequate parameters
     @classmethod
     def from_generator(cls, tp:TrjPar, generator:str, 
-        parameters:GaussPar,   # add |NewPar when a different generator is created
+        parameters:GaussPar|EwmaPar,   # add |NewPar when a different generator is created
         s_0:float=S_0, 
         seed:int=SEED  
     ) -> Portfolio:

@@ -69,6 +69,42 @@ class GaussPar():
         self.stdevs = stdevs
 
 
+# Class for parameters of exponential weighted moving average model
+class EwmaPar():
+
+    # Initialize from explicit values, fix shape if necessary
+    # ArrayLike makes indistinguishable for error checking floats and ndarrays
+    def __init__(self, gauss_par_0:GaussPar, decay:ArrayLike):
+
+        # Check for complete initialization
+        if (gauss_par_0 is None) or (decay is None):
+            raise ValueError("Write all info in initialization for EwmaPar")
+
+        # Parameters given explicitly
+        decay = np.asarray(decay, dtype=float)
+
+        # Check for acceptable parameters
+        if not np.isfinite(decay).all():
+            raise ValueError("Lambda (decay) must be finite")
+        if (decay < 0).any():
+            raise ValueError("Lambda (decay) cannot be negative")
+
+        # Impose correct parameter geometry
+        if   decay.ndim  == 0: decay  = decay.reshape(1, 1)
+        elif decay.ndim  == 1: decay  = decay[:, None]
+
+        # Return error when incompatible geometries
+        if decay.ndim != 2 or decay.shape[1] != 1:
+            raise ValueError("Lambda (decay) must have shape (M, 1)")
+
+        if (decay < 0).any() or (decay > 1).any():
+            raise ValueError("Lambda (decay) must be between 0 and 1")
+
+        # Store the parameters
+        self.gauss = gauss_par_0
+        self.decay = decay
+
+
 # Results of a least squares linear fit (WIP)
 class LinearFit(NamedTuple):
     slope: float

@@ -106,3 +106,19 @@ class Returns(TimeSeries):
         prices = np.atleast_2d(np.asarray(prices, dtype=float))
         return cls(prices[:, 1:] / prices[:, :-1] - 1)
 
+
+# Class of volatilities from a Portfolio, structured with a self.data
+# Records the stdev of each step, for analysis in case it is not assumed constant
+class Volatility(TimeSeries):
+
+    # Direct initialization, from data (M series of N-1 volatilities)
+    def __init__ (self, data:np.ndarray):
+        self.data = np.atleast_2d(np.array(data, dtype=float))
+
+    # Initialization with the volatility supposed constant: the stdev of the returns of each series
+    # Quotation marks allow calling a returning object not yet defined
+    @classmethod
+    def from_returns (cls, returns:Returns) -> "Volatility":
+        return cls( np.broadcast_to( returns.stdvs(), returns.data.shape ) )
+
+ 

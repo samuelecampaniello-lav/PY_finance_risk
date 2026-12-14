@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy                as     np
 from   mylib.config         import S_0
-from   mylib.mixins.tseries import Returns
+from   mylib.mixins.tseries import Returns, Volatility
 from   mylib.portfolio      import Portfolio
 
 
@@ -43,6 +43,7 @@ class Investment:
         self.market  = market
         self.weights = weights
         self.capital = capital
+
 
     # Checks if a parameter is a natural number
     @staticmethod
@@ -88,6 +89,9 @@ class Investment:
 
         # Replace the returns with the time-weighted ones (deposits are not returns)
         result.returns = Returns(investment_ret[None, :])
+
+        # Calculate the consequent volatility of the strategy
+        result.volatility = Volatility.from_returns(result.returns)
 
         return result    
     

@@ -7,7 +7,7 @@ Remember: never import the class, generators returns cls(...) themselves.
 """
 import numpy              as     np
 from   mylib.config       import S_0, SEED
-from   mylib.params       import TrjPar, GaussPar
+from   mylib.params       import TrjPar, GaussPar, EwmaPar
 from   mylib.tools.random import gauss_steps, fat_tailed_steps
 from   typing             import TYPE_CHECKING
 
@@ -18,7 +18,7 @@ class MarketGeneration:
     # Placeholder for initialization
     # Allows returning cls(...) without mistakes
     if TYPE_CHECKING:
-        def __init__(self, data:np.ndarray, dt:float=...): ...
+        def __init__(self, data:np.ndarray, dt:float=..., volatility:np.ndarray|None=...): ...
 
     # Given the parameters of the motion (yearly), returns the single step parameters
     @staticmethod
@@ -51,7 +51,7 @@ class MarketGeneration:
         motion = s_0 * (1 + np.cumsum(np.hstack((zeros, steps)), axis=-1))
 
         # Return the Portfolio
-        return cls(motion, dt=tp.step)
+        return cls(motion, dt=tp.step, volatility=np.broadcast_to(gp_s.stdevs, steps.shape))
 
     # Simulates M geometric brownian motions with N points (N-1 steps of length dt)
     @classmethod
@@ -64,11 +64,11 @@ class MarketGeneration:
         # Generate M sets of N-1 normally distributed log returns
         logret = gauss_steps(tp_s, GaussPar(gp_s.means - 0.5*gp_s.stdevs**2, gp_s.stdevs), seed)
 
-       # Derive the complete log motion
+        # Derive the complete log motion
         path = np.hstack((np.zeros((tp_s.N_trj, 1)), np.cumsum(logret, axis=-1)))
         
         # Calculate path by exponentiating start + steps
-        return cls(s_0*np.exp(path), dt=tp.step)
+        return cls(s_0*np.exp(path), dt=tp.step, volatility=np.broadcast_to(gp_s.stdevs, logret.shape))
 
     # Simulates M t-student geometric brownian motions, with N points (N-1 steps of length dt)
     @classmethod
@@ -85,5 +85,37 @@ class MarketGeneration:
         path = np.hstack((np.zeros((tp_s.N_trj, 1)), np.cumsum(logret, axis=-1)))
 
         # Path given by exponentiating
-        return cls(s_0*np.exp(path), dt=tp.step)
+        return cls(s_0*np.exp(path), dt=tp.step, volatility=np.broadcast_to(gp_s.stdevs, logret.shape))
 
+    # Generates M markets using EWMA model for volatility
+    @classmethod
+    def ewma(cls, tp:TrjPar, ep:EwmaPar,
+        s_0:float=S_0, seed:int=SEED):
+             
+        # Calculate the parameters for the steps
+        tp_s, gp_s = cls.step_par(tp, ep.gauss)
+
+        # Generate all the standard shocks at once (seeding every step would repeat the same number)
+        shocks = gauss_steps(tp_s, GaussPar(0, 1), seed)
+
+        # Starting volatility of each trajectory, and place for the Portfolio data
+        sigma  = np.broadcast_to(gp_s.stdevs, (tp_s.N_trj, 1))
+        logret = np.empty_like(shocks)
+        vol = np.empty_like(shocks)
+
+        for i in range(tp_s.length):
+
+            # Store the volatility for the day
+            vol[:, i:i+1] = sigma
+
+            # Generate the log return using the current volatility
+            logret[:, i:i+1] = gp_s.means - 0.5*sigma**2 + sigma*shocks[:, i:i+1]
+
+            # Find the next volatility with the EWMA formula
+            sigma = np.sqrt(ep.decay*sigma**2 + (1-ep.decay)*logret[:, i:i+1]**2)
+
+        # Derive the complete log motion
+        path = np.hstack((np.zeros((tp.N_trj, 1)), np.cumsum(logret, axis=-1)))
+
+        # Calculate path by exponentiating start + steps
+        return cls(s_0*np.exp(path), dt=tp.step, volatility=vol)

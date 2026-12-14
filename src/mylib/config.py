@@ -14,7 +14,7 @@ T_STUDENT_DOF = 5
 SEED = 273
 
 # Lists
-GENERATORS = {"abm", "gbm", "fat_tailed_gbm"}
+GENERATORS = {"abm", "gbm", "fat_tailed_gbm", "ewma"}
 
 # Useful paths to directories
 ROOT = Path(__file__).resolve().parents[2]
