@@ -47,7 +47,7 @@ class DrawGraph:
             colors = plt.cm.tab10(np.linspace(0, 1, self.trj.N_trj))
 
             # Draw all trajectories, alpha=opaqueness
-            for trajectory, color in zip(self.data, colors):
+            for trajectory, color in zip(self.data, colors, strict=False):
                 ax.plot(x_axis, trajectory, color=color, alpha=1, linewidth=0.8)
 
         else:
