@@ -41,7 +41,7 @@ class DrawGraph:
             fig = cast(Figure, ax.figure)
             
         # Plot the trajectories
-        if self.trj.N_trj <= 8:
+        if self.trj.N_trj <= 10:
 
             # Build the color palette
             colors = plt.cm.tab10(np.linspace(0, 1, self.trj.N_trj))
