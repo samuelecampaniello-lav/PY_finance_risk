@@ -20,7 +20,9 @@ DIRECTORY TREE (GitHub):
 IGNORED BY GitHub:
 - .git/                 &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; contains the committment cronology for GitHub
 - .venv/                &emsp;&emsp;&emsp;&emsp;&emsp;&emsp; contains the environment, created by pyproject.toml
+- .mypy_cache           &emsp;&emsp;&emsp;&emsp; storage space for mypy
 - .pytest_cache         &emsp;&emsp;&emsp; storage space for pytest
+- .ruff_cahce           &emsp;&emsp;&emsp;&emsp; storage space for ruff
 - tests/__pycache __    &emsp; storage space for pytest
 - src/mylib.egg-info    &emsp; identifiers of mylib for pyproject
 
@@ -32,8 +34,7 @@ COMMANDS DEFINED (from root, when the environment is active):
 - make publish            &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; updates the commit diary and pushes to GitHub
 
 
-WORK IN PROGRESS/TO DO LIST:
-- EWMA model generation
+WORK IN PROGRESS/TO DO LIST: 
 - ARMA models generation
 - GARCH models generation
 - regressions for all of above?

@@ -62,7 +62,8 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
     # Initialization from generator given adequate parameters
     @classmethod
     def from_generator(cls, tp:TrjPar, generator:str, 
-        parameters:GaussPar|EwmaPar,   # add |NewPar when a different generator is created
+        parameters:GaussPar|EwmaPar, # add |NewPar when a different generator is created
+        corr:np.ndarray|None=None,
         s_0:float=S_0, 
         seed:int=SEED  
     ) -> Portfolio:
@@ -77,4 +78,4 @@ class Portfolio(MarketGeneration, DataFiles, TimeSeries, RiskMeasures, DrawGraph
             raise ValueError(f"Generator '{generator}' not found in MarketGeneration")    
 
         # The generators already return a Portfolio
-        return mktgen(tp, parameters, s_0=s_0, seed=seed)
+        return mktgen(tp, parameters, corr, s_0=s_0, seed=seed)

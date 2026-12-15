@@ -40,9 +40,20 @@ class DrawGraph:
         else:
             fig = cast(Figure, ax.figure)
             
-        # Plot the trajectories (alpha is transparency)
-        ax.plot(x_axis, self.data.T, color="steelblue", alpha=0.2, linewidth=0.6)
-            
+        # Plot the trajectories
+        if self.trj.N_trj <= 8:
+
+            # Build the color palette
+            colors = plt.cm.tab10(np.linspace(0, 1, self.trj.N_trj))
+
+            # Draw all trajectories, alpha=opaqueness
+            for trajectory, color in zip(self.data, colors):
+                ax.plot(x_axis, trajectory, color=color, alpha=1, linewidth=0.8)
+
+        else:
+            # Uniform color and transparency for many trajectories
+            ax.plot(x_axis, self.data.T, color="steelblue", alpha=0.2, linewidth=0.6)   
+    
         # Write a title on the image
         ax.set_title(f"{self.trj.N_trj} trajectories of {self.trj.length} steps (S_0 = {self.data[0,0]})")
             

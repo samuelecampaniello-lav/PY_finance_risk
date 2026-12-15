@@ -1,5 +1,7 @@
 # files not to be read by Git
 __pycache__/
+.mypy_cache/
+.ruff_cache/
 *.py[cod]
 .ipynb_checkpoints/
 *.egg-info/

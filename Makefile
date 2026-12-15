@@ -3,7 +3,7 @@ PROG ?= 00_example
 
 # ENVIRONMENT FUNCTIONS
 # names of all "make" functions defined
-.PHONY: install test run publish
+.PHONY: install test check run publish
 
 # links the src directory to pip
 install:
@@ -12,6 +12,11 @@ install:
 # launches pytest for file named test_*.py
 test:
 	pytest
+
+# looks for style errors (ruff) and type errors (mypy) in the code
+check:
+	ruff check .
+	mypy
 
 # runs 00_example.py unless specified by PROG=*
 run:
