@@ -6,6 +6,7 @@ Remember to choose the seeds accordingly, to allow reproducibility of results.
 """
 
 import numpy        as     np
+from   scipy.stats  import multivariate_t
 from   mylib.config import T_STUDENT_DOF, SEED
 from   mylib.params import TrjPar, GaussPar
 
@@ -70,14 +71,14 @@ def corr_fat_tailed_steps(tp:TrjPar, gp:GaussPar, correl:np.ndarray, seed:int=SE
     if not np.allclose(np.diag(correl), 1):
         raise ValueError("Correlation matrix must have 1s on the diagonal")
     
-    # Cholesky decomposition (fail if matrix is not positive definite)
-    try:
-        cholesky = np.linalg.cholesky(correl)
-    except np.linalg.LinAlgError:
-        raise ValueError("Correlation matrix is not positive definite") from None
+    # Calculate the normalized parameters for multivariate t-student
+    shape = correl * (T_STUDENT_DOF - 2) / T_STUDENT_DOF
 
-    # Make standard random steps correlated
-    corr = cholesky @ fat_tailed_steps(tp, GaussPar(0, 1), seed)
+    # Generate M correlated values for each day
+    t_rand = multivariate_t(shape=shape, df=T_STUDENT_DOF).rvs(size=tp.length, random_state=seed)
+
+    # Correct the shape for our usual rules
+    corr = t_rand.reshape(tp.length, -1).T
 
     # Correct with drift and stdevs
     return gp.means + gp.stdevs*corr
