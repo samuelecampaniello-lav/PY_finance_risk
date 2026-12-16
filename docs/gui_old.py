@@ -1,5 +1,5 @@
 """
-GRAPHIC USER INTERFACE
+GRAPHIC USER INTERFACE (OLD)
 
 The classes and other tools to manage the interactive scripts.
 Probably will remain at the "top" of the import hierarchy.

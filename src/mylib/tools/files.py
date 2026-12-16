@@ -5,11 +5,7 @@ Functions for managing files, if not already in a mixin.
 Includes path checks shared by every function that touches the data/ directory
 """
 from pathlib      import Path
-from mylib.config import INPUT_DATA, OUTPUT_DATA, TEMP_DATA
-
-
-# Dictionary of folders inside data/
-DATA_FOLDERS = {"input": INPUT_DATA, "output": OUTPUT_DATA, "temp": TEMP_DATA}
+from mylib.config import DATA_FOLDERS
 
 
 # Checks folder and file name, returns the full path data/<folder>/<filename>

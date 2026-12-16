@@ -6,31 +6,41 @@ never from here.
 
 Layers (each one imports only from the ones before it in this list):
 config -> params -> tools/ -> mixins/ -> portfolio -> investment -> apps/
+
+Inside apps/ (each one imports only from the layers before it, apps never import from each other):
+core/params -> core/view, core/controller -> <app>/model, <app>/view
 """
 
-from mylib.config            import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS
-from mylib.params            import TrjPar, GaussPar, EwmaPar, LinearFit
+from mylib.config                  import S_0, DAYS_PER_YEAR, T_STUDENT_DOF, SEED, ROOT, INPUT_DATA, OUTPUT_DATA, TEMP_DATA, GENERATORS, DATA_FOLDERS
+from mylib.params                  import TrjPar, GaussPar, EwmaPar, LinearFit
 
-from mylib.tools.files       import DATA_FOLDERS, validate_path, delete_data
-from mylib.tools.fit         import linear_fit
-from mylib.tools.plots       import save_plot, hist_plot, scatter_plot, line_plot, linear_fit_label
-from mylib.tools.random      import gauss_steps, fat_tailed_steps, corr_gauss_steps, corr_fat_tailed_steps
+from mylib.tools.files             import validate_path, delete_data
+from mylib.tools.fit               import linear_fit
+from mylib.tools.plots             import save_plot, hist_plot, scatter_plot, line_plot, linear_fit_label
+from mylib.tools.random            import gauss_steps, fat_tailed_steps, corr_gauss_steps, corr_fat_tailed_steps
 
-from mylib.mixins.files      import DataFiles
-from mylib.mixins.generation import MarketGeneration
-from mylib.mixins.graphs     import DrawGraph
-from mylib.mixins.risk       import RiskMeasures
-from mylib.mixins.tseries    import TimeSeries, Returns, Volatility
+from mylib.mixins.files            import DataFiles
+from mylib.mixins.generation       import MarketGeneration
+from mylib.mixins.graphs           import DrawGraph
+from mylib.mixins.risk             import RiskMeasures
+from mylib.mixins.tseries          import TimeSeries, Returns, Volatility
 
-from mylib.portfolio         import Portfolio
-from mylib.investment        import Investment
-from mylib.apps.gui          import InteractiveTrj
+from mylib.portfolio               import Portfolio
+from mylib.investment              import Investment
+
+from mylib.apps.core.controller    import Controller
+
+from mylib.apps.risk.model         import RiskModel
+from mylib.apps.risk.view          import RiskView
+
+from mylib.apps.trajectories.model import TrajectoriesModel
+from mylib.apps.trajectories.view  import TrajectoriesView
 
 __all__ = [
-    "S_0", "DAYS_PER_YEAR", "T_STUDENT_DOF", "SEED", "ROOT", "INPUT_DATA", "OUTPUT_DATA", "TEMP_DATA", "GENERATORS",
+    "S_0", "DAYS_PER_YEAR", "T_STUDENT_DOF", "SEED", "ROOT", "INPUT_DATA", "OUTPUT_DATA", "TEMP_DATA", "GENERATORS", "DATA_FOLDERS",
     "TrjPar", "GaussPar", "EwmaPar", "LinearFit",
 
-    "DATA_FOLDERS","validate_path","delete_data",
+    "validate_path","delete_data",
     "linear_fit",
     "save_plot", "hist_plot", "scatter_plot", "line_plot", "linear_fit_label",
     "gauss_steps", "fat_tailed_steps", "corr_gauss_steps", "corr_fat_tailed_steps",
@@ -43,5 +53,12 @@ __all__ = [
     
     "Portfolio",
     "Investment",
-    "InteractiveTrj",
+
+    "Controller",
+
+    "RiskModel",
+    "RiskView",
+
+    "TrajectoriesModel",
+    "TrajectoriesView"
 ]
