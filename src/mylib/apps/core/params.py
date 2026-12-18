@@ -6,7 +6,8 @@ Description of a single control of an app, whatever that may be.
 from typing import NamedTuple
 
 # Class of parameters for input values
-class SliderPar(NamedTuple):
+class BasePar(NamedTuple):
+
     name: str                   # Model of parameter; must match an argument of model.compute
     lo: float                   # Minimum value
     hi: float                   # Maximum value

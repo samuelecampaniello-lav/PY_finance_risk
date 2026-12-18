@@ -1,7 +1,7 @@
 """
 RISK APP VIEW
 
-Draws trajectories and loss histogram. 
+Draws trajectories and returns histogram. 
 This is the drawing-only side of the coin.
 """
 from mylib.apps.core.view import BaseView
@@ -9,15 +9,15 @@ from mylib.apps.core.view import BaseView
 # Class for visualizing trajectories and VaR/ES
 class RiskView(BaseView):
 
-    # Select number of Axes
+    # Choose number of Axes (!=1)
     n_panels = 2
 
     def draw(self, result):
 
         # Store the results from the model
-        paths, losses, var, es = result
+        paths, rets, var, es = result
 
-        # Store the axes
+        # Store the axes in the baseview space
         ax_trj, ax_hist = self.axes
 
         # Clear and draw on the trajectories canva
@@ -26,11 +26,11 @@ class RiskView(BaseView):
 
         # Clear and draw on the histogram canva
         ax_hist.clear()
-        ax_hist.hist(losses, bins=80, color="steelblue")
+        ax_hist.hist(rets, bins=80, color="steelblue")
 
         # Draw vertical lines for VaR and ES
-        ax_hist.axvline(var, color="orange", label=f"VaR = {var:.1%}")
-        ax_hist.axvline(es,  color="red",    label=f"ES = {es:.1%}")
+        ax_hist.axvline(-var, color="red", label=f"VaR = {var:.1%}")
+        ax_hist.axvline(-es,  color="red", linestyle="--", label=f"ES = {es:.1%}")
         
         # Write the legend
         ax_hist.legend()
