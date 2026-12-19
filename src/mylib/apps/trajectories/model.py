@@ -6,17 +6,17 @@ This is the calculations-only side of the coin.
 """
 from mylib.params           import TrjPar, GaussPar
 from mylib.portfolio        import Portfolio
-from mylib.apps.core.params import BasePar
+from mylib.apps.core.params import VisualizerPar
 
 # The parameters needed and the computation done to draw trajectories
 class TrajectoriesModel:
 
     # All parameters used, the class is inherited from core
     params = [
-        BasePar("mean",  -0.5,  0.5, 0.10, "Mean (yearly)"),
-        BasePar("stdev",    0,    1, 0.15, "Stdev (yearly)"),
-        BasePar("days",     3, 1000,  252, "Days",         step=1),
-        BasePar("n_trj",    1,  100,   10, "Trajectories", step=1),
+        VisualizerPar("mean",  -0.5,  0.5, 0.10, "Mean (yearly)"),
+        VisualizerPar("stdev",    0,    1, 0.15, "Stdev (yearly)"),
+        VisualizerPar("days",     3, 1000,  252, "Days",         step=1),
+        VisualizerPar("n_trj",    1,  100,   10, "Trajectories", step=1),
     ]
 
 

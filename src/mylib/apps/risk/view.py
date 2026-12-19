@@ -4,10 +4,10 @@ RISK APP VIEW
 Draws trajectories and returns histogram. 
 This is the drawing-only side of the coin.
 """
-from mylib.apps.core.view import BaseView
+from mylib.apps.core.view import VisualizerView
 
 # Class for visualizing trajectories and VaR/ES
-class RiskView(BaseView):
+class RiskView(VisualizerView):
 
     # Choose number of Axes (!=1)
     n_panels = 2

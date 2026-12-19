@@ -4,11 +4,11 @@ TRAJECTORIES APP VIEW
 Draws the trajectories of the Portfolio.
 This is the drawing-only side of the coin.
 """
-from mylib.apps.core.view import BaseView
+from mylib.apps.core.view import VisualizerView
 from mylib.portfolio      import Portfolio
 
 # Class for visualizing generated trajectories
-class TrajectoriesView(BaseView):
+class TrajectoriesView(VisualizerView):
 
     # Method for drawing trajectories, inherited as incomplete
     def draw(self, result:Portfolio):

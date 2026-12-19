@@ -10,7 +10,8 @@ import mylib as SC
 import matplotlib.pyplot as plt
 
 def main():
-    app = SC.Controller(SC.RiskModel(), SC.RiskView())
+    
+    SC.VisualizerController(SC.RiskModel(), SC.RiskView())
     plt.show()
 
 # These lines ensure the main function, as defined above, is run when the program is called

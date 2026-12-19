@@ -8,7 +8,7 @@ import matplotlib.pyplot  as     plt
 from   matplotlib.widgets import TextBox, Button
 
 # Class for generic graphic interface
-class BaseView:
+class VisualizerView:
 
     # Set number of Axes. Might be changed in specific apps
     n_panels = 1

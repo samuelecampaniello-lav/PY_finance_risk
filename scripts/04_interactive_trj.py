@@ -10,7 +10,8 @@ import mylib as SC
 import matplotlib.pyplot as plt
 
 def main():
-    app = SC.Controller(SC.TrajectoriesModel(), SC.TrajectoriesView())
+    
+    SC.VisualizerController(SC.TrajectoriesModel(), SC.TrajectoriesView())
     plt.show()
 
 # These lines ensure the main function, as defined above, is run when the program is called

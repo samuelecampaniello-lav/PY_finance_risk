@@ -9,7 +9,7 @@ from functools    import partial
 from mylib.config import SEED
 
 # Class of the control panel: connects widgets, model and view. Common to all apps.
-class Controller:
+class VisualizerController:
     
     # Initialize the interactive app
     # Model is a class, specific for needed calculations
@@ -47,7 +47,10 @@ class Controller:
     def on_change(self, name, value):
 
         # The updated value is substituted in the value dictionary
-        self.values[name] = value
+        try:
+            self.values[name] = float(value)
+        except ValueError:
+            return
         
         # Draw the graph according to the parameters
         self.refresh()

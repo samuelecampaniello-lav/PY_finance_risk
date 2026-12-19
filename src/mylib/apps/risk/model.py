@@ -5,15 +5,15 @@ Simulates a market and computes VaR and ES.
 This is the calculations-only side of the coin.
 """
 import numpy                  as np
-from   mylib.config           import SEED, DAYS_PER_YEAR
+from   mylib.config           import DAYS_PER_YEAR
 from   mylib.params           import TrjPar, GaussPar
 from   mylib.portfolio        import Portfolio
-from   mylib.apps.core.params import BasePar
+from   mylib.apps.core.params import VisualizerPar
 
 class RiskModel:
     
     # All base parameters used 
-    params = [BasePar("clvl", 90, 99.9, 99, "Confidence")]
+    params = [VisualizerPar("clvl", 90, 99.9, 99, "Confidence")]
 
 
     # Initialization saving the seed

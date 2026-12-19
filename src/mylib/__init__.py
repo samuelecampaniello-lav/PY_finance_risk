@@ -28,9 +28,9 @@ from mylib.mixins.tseries          import TimeSeries, Returns, Volatility
 from mylib.portfolio               import Portfolio
 from mylib.investment              import Investment
 
-from mylib.apps.core.params        import BasePar
-from mylib.apps.core.controller    import Controller
-from mylib.apps.core.view          import BaseView
+from mylib.apps.core.params        import VisualizerPar
+from mylib.apps.core.controller    import VisualizerController
+from mylib.apps.core.view          import VisualizerView
 
 from mylib.apps.risk.model         import RiskModel
 from mylib.apps.risk.view          import RiskView
@@ -56,9 +56,9 @@ __all__ = [
     "Portfolio",
     "Investment",
 
-    "BasePar",
-    "Controller",
-    "BaseView",
+    "VisualizerPar",
+    "VisualizerController",
+    "VisualizerView",
 
     "RiskModel",
     "RiskView",
