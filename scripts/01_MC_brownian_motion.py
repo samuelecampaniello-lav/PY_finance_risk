@@ -11,9 +11,9 @@ import mylib as SC
 def main() -> None:
     
     # Assign values to variables
-    tp = SC.TrjPar(N_trj=10,  length=1*SC.DAYS_PER_YEAR)
+    tp = SC.TrjPar(N_trj=100,  length=1*SC.DAYS_PER_YEAR)
     gp = SC.GaussPar(means= 0.1, stdevs=0.15) 
-    ep = SC.EwmaPar(gauss_par_0=gp, decay=0.94)
+    ep = SC.EwmaPar(gauss_par_0=gp)
 
     # Create a ficticious correlation matrix
     if tp.N_trj == 3:    

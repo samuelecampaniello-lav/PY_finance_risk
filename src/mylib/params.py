@@ -8,7 +8,7 @@ so that every other file can import them.
 import numpy        as     np
 from   numpy.typing import ArrayLike
 from   typing       import NamedTuple
-from   mylib.config import DAYS_PER_YEAR
+from   mylib.config import DAYS_PER_YEAR, EWMA_DECAY
 
 
 # Class for parameters of trajectories-like data
@@ -74,7 +74,7 @@ class EwmaPar():
 
     # Initialize from explicit values, fix shape if necessary
     # ArrayLike makes indistinguishable for error checking floats and ndarrays
-    def __init__(self, gauss_par_0:GaussPar, decay:ArrayLike):
+    def __init__(self, gauss_par_0:GaussPar, decay:ArrayLike=EWMA_DECAY):
 
         # Check for complete initialization
         if (gauss_par_0 is None) or (decay is None):

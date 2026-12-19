@@ -11,6 +11,7 @@ from pathlib import Path
 S_0= 100
 DAYS_PER_YEAR = 252
 T_STUDENT_DOF = 5
+EWMA_DECAY = 0.94
 SEED = 273
 
 # Useful paths to directories
